@@ -1,0 +1,19 @@
+import poster from "./assets/poster.webp";
+import cover from "./assets/cover.webp";
+
+export default {
+  id: 1,
+  num: "01",
+  key: "winter",
+  title: "冬夜小鎮",
+  en: "A Winter’s Tale",
+  occasion: "聖誕",
+  wish: "願這座小鎮的燈火，陪你度過溫暖的冬夜。",
+  ink: "#17223d",
+  accent: "#f5be98",
+  pigments: ["#263245", "#485571", "#b0b9cd", "#b68c7a"],
+  moving: true,
+  loadScene: () => import("../../src/scenes/scenic-plate.js"),
+  art: poster,
+  cover,
+};

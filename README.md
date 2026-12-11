@@ -1,0 +1,38 @@
+# Dearscape
+
+靜態 3D 賀卡網站。以 Vite 建置，瀏覽器透過 Three.js 播放冬夜與海岸兩個動態原型。首頁展示七件精選，展覽封面與郵件各自使用作品目錄提供的素材。
+
+## 本機預覽
+
+使用 Node.js 22.12 以上，建議 Node.js 24。從專案根目錄執行：
+
+```sh
+npm ci
+npm run dev
+```
+
+[首頁](http://127.0.0.1:5173/) · [海岸動態場景](http://127.0.0.1:5173/#home/5) · [五件測試長廊](http://127.0.0.1:5173/tests/fixtures/gallery.html?galleryTest=5#index/festivals) · [四章實拍](http://127.0.0.1:5173/docs/reviews/phase-0.2/)
+
+## 開發位置
+
+| 位置 | 用途 |
+|---|---|
+| `works/<key>/` | 作品 ID、標題、祝福、色票、封面、橫圖及可選場景入口。精選排列和分類集中在 `works/catalog.js`。 |
+| `src/features/` | 首頁放映、分類長廊、靜態郵件與收件者畫面。 |
+| `src/app/`、`src/scenes/` | 頁面狀態與網址、共用畫面標記、Three.js 場景的掛載及釋放。 |
+| `src/assets/fonts/`、`public/licenses/` | B1.1 直立題字與發布時附帶的第三方授權。 |
+| `tools/three-live/`、`tests/` | 3D 製作工具驗證、測試試件、網站與實際畫面回歸。 |
+| `docs/`、`archive/` | 需求工作包、決策、歷史畫面及完整舊版的還原方式。 |
+
+## 測試與發布
+
+| 指令 | 內容 |
+|---|---|
+| `npm run test:browser` | 保持本機開發伺服器運行，執行桌面、手機觸控、無限循環及封面延遲回歸。 |
+| `npm run test:3d` | Three-Live 檢查浮標、渲染四視圖、匯出 GLB，再於暫時的子路徑網站用 Three.js 實際繪製。 |
+| `npm run test:pages` | 建置正式網站並在 `/Dearscape/` 下驗證場景、封面、字體、編輯及收件者網址。 |
+| `npm run build`、`npm run preview` | 產生 `dist/`，在 4173 埠預覽建置結果。 |
+
+測試預設使用已安裝的 Chrome。產生的截圖、模型和測試報告在 `test-results/`。Pages 工作流程由使用者手動執行；設定 Pages 來源為 GitHub Actions 後可發布 `dist/`。Vite 採相對資產路徑，頁面使用 hash 路由。寄信流程維持本機模擬。
+
+[3D 製作說明](tools/three-live/README.md) · [設計決策](docs/decisions/phase-0.2.md) · [歷史原型還原](archive/README.md)

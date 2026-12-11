@@ -1,0 +1,19 @@
+import poster from "./assets/poster.webp";
+import cover from "./assets/cover.webp";
+
+export default {
+  id: 5,
+  num: "05",
+  key: "coast",
+  title: "來自海邊的問候",
+  en: "Letters from the Sea",
+  occasion: "海島旅行",
+  wish: "把今天的海風寄給你，願你的日子也有晴天。",
+  ink: "#d3eee0",
+  accent: "#155655",
+  pigments: ["#23454b", "#507a7b", "#9dbeb3", "#e7cc9e"],
+  moving: true,
+  loadScene: () => import("../../src/scenes/scenic-plate.js"),
+  art: poster,
+  cover,
+};
