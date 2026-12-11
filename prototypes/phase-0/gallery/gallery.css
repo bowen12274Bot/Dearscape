@@ -1,0 +1,49 @@
+body.in-exhibition {overflow:clip;overscroll-behavior:none}
+.exhibition {position:fixed;inset:0;isolation:isolate;width:100%;height:100dvh;overflow:clip;background:#253241;touch-action:pinch-zoom}
+.exhibition .room {position:absolute;inset:0;height:100%;min-height:0;overflow:clip;opacity:0;visibility:hidden;pointer-events:none;
+ transition:opacity var(--section-ms) ease,transform var(--section-ms) cubic-bezier(.22,.72,.24,1),visibility 0s var(--section-ms)}
+.exhibition .room[data-side="above"] {transform:translateY(-6%) scale(.975)}
+.exhibition .room[data-side="below"] {transform:translateY(7%) scale(1.025)}
+/* Fade the departing room over a fully painted destination, including on reversal. */
+.exhibition .room[data-departing] {z-index:2}
+.exhibition .room[data-side="here"] {opacity:1;visibility:visible;transform:none;pointer-events:auto;z-index:1;
+ transition:transform var(--section-ms) cubic-bezier(.22,.72,.24,1)}
+.exhibition .room:focus {outline:none}
+.exhibition .gallery-room {isolation:isolate;color:#fffbf3;background:#293441;--accent:#f5dcad}
+.atmosphere {position:absolute;inset:0;z-index:0;overflow:clip;pointer-events:none}
+.atmosphere canvas {position:absolute;inset:0;width:100%;height:100%;display:block}
+.atmosphere canvas+canvas {opacity:0}
+.gallery-room header {position:absolute;left:0;right:0;top:0}.gallery-room .brand .crest {color:inherit}
+.folio {font:italic 17px var(--latin);letter-spacing:.06em}.folio i{font-style:normal;opacity:.5;margin:0 8px}
+.gallery-hall {position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:5dvh}
+.room-name {display:flex;align-items:baseline;gap:clamp(12px,1.5vw,25px);margin-bottom:clamp(14px,3.8dvh,45px)}
+.room-name h2 {font:400 clamp(32px,3.2vw,58px)/1.15 var(--serif);letter-spacing:.06em}
+.room-name>i {font:italic clamp(18px,1.75vw,30px)/1 var(--latin);opacity:.84}
+.hanging {width:100%;display:flex;align-items:center;justify-content:center;position:relative}
+.gallery-window {position:relative;overflow:clip;padding:15px 0 16px;max-width:100%}
+.gallery-track {position:relative;height:calc(var(--plate-width)*1.5 + 73px)}
+.art-piece {position:absolute;left:0;top:0;width:var(--plate-width);margin:0;will-change:transform}
+.art-object {position:relative;aspect-ratio:2/3;box-shadow:0 10px 24px -8px rgb(9 15 24 / var(--shadow-alpha)),0 2px 5px #1114;
+ transition:transform var(--focus-ms) ease,box-shadow var(--focus-ms) ease}
+.art-piece[data-focused="true"] .art-object {transform:translateY(var(--focus-lift)) scale(var(--focus-scale));box-shadow:0 17px 27px -7px #1017255e,0 2px 5px #1116}
+.pin-art {display:block;width:100%;height:100%;padding:0;outline-offset:4px;touch-action:pinch-zoom}
+.pin-art img {display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.art-piece figcaption {padding:14px 1px 0;text-align:left;line-height:1.15;text-shadow:0 1px 6px #1114;cursor:pointer}
+.art-piece figcaption span {display:block;font:400 clamp(21px,2vw,32px)/1.2 "Dearscape Inscription Study B1.1",var(--serif)}
+.art-piece figcaption i {display:block;margin-top:3px;opacity:.89;font:italic clamp(15px,1.4vw,22px)/1.15 var(--latin)}
+.eye,.rail-arrow {width:var(--eye-size);height:var(--eye-size);display:grid;place-items:center;border-radius:50%;color:#fffaf0}
+.eye {position:absolute;left:50%;bottom:var(--eye-bottom);background:rgb(19 27 35 / var(--eye-alpha));border:1px solid #ffffff66;backdrop-filter:blur(5px);opacity:0;pointer-events:none;transform:translate(-50%,4px);transition:opacity .18s,transform .18s}
+.art-object:has(:focus-visible) .eye {opacity:1;transform:translate(-50%,0);pointer-events:auto}
+@media (hover:hover) and (pointer:fine){.art-object:hover .eye {opacity:1;pointer-events:auto;transform:translate(-50%,0)}}
+@media (hover:none),(pointer:coarse){.eye {display:none}}
+.rail-arrow {position:relative;flex:none;margin:0 8px 70px;background:#18232e30;border:1px solid #fffa;z-index:1}
+.rail-arrow:hover {background:#18232e77}.rail-arrow[hidden]{display:none}
+@media(max-width:689px){
+ .gallery-hall{padding-top:2dvh}.room-name{flex-direction:column;align-items:center;gap:5px}
+ .gallery-track{height:calc(var(--plate-width)*1.5 + 66px)}
+ .rail-arrow {position:absolute;top:45%;margin:0;background:#19273177}
+ .rail-arrow:first-child{left:8px}.rail-arrow:last-child{right:8px}
+}
+@media(max-height:520px){.gallery-room header{padding-block:10px}.gallery-room .brand{font-size:25px}.gallery-hall{padding-top:1dvh}.room-name{margin-bottom:2px;flex-direction:row}.room-name h2{font-size:25px}.art-piece figcaption{padding-top:7px}.gallery-track{height:calc(var(--plate-width)*1.5 + 46px)}.art-piece figcaption span{font-size:18px}.art-piece figcaption i{font-size:13px}.gallery-window{padding-block:9px}}
+@media(prefers-reduced-motion:reduce){.exhibition .room,.art-object,.eye{transition:none!important}}
+
