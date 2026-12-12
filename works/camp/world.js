@@ -16,23 +16,24 @@ import faceUrl from "./assets/alpine-face.webp?url";
 import skyline from "./assets/skyline.json";
 
 export async function loadMaps(signal) {
-  const result = {};
+  signal?.throwIfAborted();
+  const result = {}, loader = new T.TextureLoader();
+  const sources = {
+    dust: dustUrl,
+    moon: moonUrl,
+    granite: graniteUrl,
+    ground: groundUrl,
+    tip: tipUrl,
+    fan: fanUrl,
+    cloth: clothUrl,
+    flap: flapUrl,
+    crown: crownUrl,
+    heat: heatUrl,
+    face: faceUrl,
+  };
   try {
-    for (const [name, url] of Object.entries({
-      dust: dustUrl,
-      moon: moonUrl,
-      granite: graniteUrl,
-      ground: groundUrl,
-      tip: tipUrl,
-      fan: fanUrl,
-      cloth: clothUrl,
-      flap: flapUrl,
-      crown: crownUrl,
-      heat: heatUrl,
-      face: faceUrl,
-    })) {
-      signal?.throwIfAborted();
-      const map = await new T.TextureLoader().loadAsync(url);
+    const loaded = await Promise.allSettled(Object.entries(sources).map(async ([name, url]) => {
+      const map = await loader.loadAsync(url);
       result[name] = map;
       map.colorSpace = ["cloth", "heat", "flap"].includes(name)
         ? T.NoColorSpace
@@ -40,8 +41,10 @@ export async function loadMaps(signal) {
       if (name === "ground" || name === "granite")
         map.wrapS = map.wrapT = T.RepeatWrapping;
       map.anisotropy = 4;
-    }
+    }));
     signal?.throwIfAborted();
+    const failed = loaded.find(entry => entry.status === "rejected");
+    if (failed) throw failed.reason;
     return result;
   } catch (e) {
     Object.values(result).forEach((t) => t.dispose());

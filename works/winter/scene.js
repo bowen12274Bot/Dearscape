@@ -7,6 +7,7 @@ import {risingSteam} from './hearths.js';
 import {winterFilm} from './film.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {ground,environment} from './landscape.js';
+import skyUrl from './assets/winter-sky.png';
 import {buildVillage} from './architecture.js';
 import {forest} from './evergreens.js';
 import {railway,loadSpan,weather} from './railway.js';
@@ -29,7 +30,7 @@ function release(scene) {
 }
 
 export async function createWinter(host,options={}) {
-  const span=await loadSpan();
+  const [span,skyImage]=await Promise.all([loadSpan(),new T.ImageLoader().loadAsync(skyUrl)]);
   if(options.signal?.aborted){release(span);throw new DOMException('Mount cancelled','AbortError');}
   const low=options.quality==='low'||(!options.quality&&host.clientWidth<620);
   const renderer=new T.WebGLRenderer({antialias:!low,alpha:false,powerPreference:'high-performance'});
@@ -49,7 +50,7 @@ export async function createWinter(host,options={}) {
     buildVillage(staticWorld,kit,s,ground,random,lamps,pools,flues,clock);
     winterMarket(staticWorld,kit,s,random,lamps,pools,flues);
     const tree=forest(staticWorld,kit,s,random);
-    const riverTime=environment(staticWorld,kit,s,pools,random,low);
+    const riverTime=environment(staticWorld,kit,s,pools,random,low,skyImage);
     const rail=railway(staticWorld,kit,s,span,lamps);
     const framingBranch=kit.group(scene,'Foreground framing branch');
     wildBank(staticWorld,kit,s,random,framingBranch);
@@ -148,6 +149,9 @@ export async function createWinter(host,options={}) {
       const next=view==='story'?(shotAt(time)+1)%shots.length:0;
       view='story';setTime(shots[next].start);
     }
+    if(film) await film.prepare(scene,camera);
+    else await renderer.compileAsync(scene,camera);
+    options.signal?.throwIfAborted();
     const ro=new ResizeObserver(()=>resize());ro.observe(host);
     const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync();});io.observe(host);
     document.addEventListener('visibilitychange',sync);

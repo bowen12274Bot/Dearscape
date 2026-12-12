@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {painted,randomStream,TAU} from './model-kit.js';
+import {TAU} from './model-kit.js';
 import {railZ,trackHeight} from './route.js';
 
 function hash(x,z) {
@@ -35,28 +35,11 @@ function grid(width,depth,cols,rows,x0,z0,sample){
   g.setIndex(idx);g.computeVertexNormals();return g;
 }
 
-function sky(scene){
-  const random=randomStream(1921);
-  const map=painted(2048,720,(c,w,h)=>{
-    const grad=c.createLinearGradient(0,0,0,h);
-    for(const [v,color] of [[0,'#030a23'],[.53,'#091839'],[.72,'#162951'],[.88,'#454370'],[.95,'#a27791'],[1,'#c495a9']])grad.addColorStop(v,color);
-    c.fillStyle=grad;c.fillRect(0,0,w,h);
-    const raw=c.getImageData(0,0,w,h);
-    for(let j=0;j<h;j+=1)for(let i=0;i<w;i+=1){
-      const n=noise(i*.007,j*.016)*.6+noise(i*.032,j*.043)*.3+noise(i*.082,j*.097)*.1;
-      const cloud=Math.max(0,n-.43)*Math.exp(-((j/h-.64-.20*Math.sin(i/w*TAU*2))**2)/.016)*75;
-      const low=Math.max(0,n-.47)*smooth(.76,.98,j/h)*64;
-      const k=(j*w+i)*4;
-      raw.data[k]+=cloud*.52+low;raw.data[k+1]+=cloud*.61+low*.53;raw.data[k+2]+=cloud+low*.40;
-    }
-    c.putImageData(raw,0,0);
-    for(let i=0;i<8000;i++){
-      const x=random()*w,y=random()*h*.91,r=.22+random()**5*1.5;
-      c.fillStyle='rgba(224,231,255,'+(.13+random()*.72)*(1-smooth(.73,.93,y/h))+')';
-      c.beginPath();c.arc(x,y,r,0,TAU);c.fill();
-      if(r>1.51){const g=c.createRadialGradient(x,y,0,x,y,5);g.addColorStop(0,'#cddcff66');g.addColorStop(1,'#a0b8fc00');c.fillStyle=g;c.fillRect(x-5,y-5,10,10);}
-    }
-  });
+function sky(scene,image){
+  const map=new T.Texture(image);
+  map.colorSpace=T.SRGBColorSpace;
+  map.anisotropy=4;
+  map.needsUpdate=true;
   map.wrapS=T.RepeatWrapping;
   const material=new T.ShaderMaterial({uniforms:{skyMap:{value:map}},side:T.BackSide,depthWrite:false,
     vertexShader:'varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -66,8 +49,8 @@ function sky(scene){
   const mesh=new T.Mesh(new T.SphereGeometry(290,48,32),material);mesh.name='Star field and dusk';scene.add(mesh);
 }
 
-export function environment(scene,kit,s,warmth,random,low){
-  sky(scene);
+export function environment(scene,kit,s,warmth,random,low,skyImage){
+  sky(scene,skyImage);
   // Ridges have real depth, with wind-scoured rock faces and pink snow along their crests.
   const ranges=[[-148,31,13],[-106,21,9],[-75,13,5]];
   const ridgeColumns=low?310:510,ridgeRows=low?56:89;

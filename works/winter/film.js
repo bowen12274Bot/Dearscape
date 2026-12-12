@@ -26,7 +26,12 @@ export function winterFilm(renderer){
     }`});
   const geometry=new T.PlaneGeometry(2,2),quad=new T.Mesh(geometry,blur);scene.add(quad);
   const size=new T.Vector2();
-  return {draw(world,view){
+  return {async prepare(world,view){
+    // Match the linear HDR pass so the first frame can reuse these programs.
+    renderer.setRenderTarget(sceneTarget);
+    try { await renderer.compileAsync(world,view); }
+    finally { renderer.setRenderTarget(null); }
+  },draw(world,view){
     renderer.getDrawingBufferSize(size);
     const w=Math.max(1,Math.round(size.x*.28)),h=Math.max(1,Math.round(size.y*.28));
     sceneTarget.setSize(size.x,size.y);ping.setSize(w,h);pong.setSize(w,h);

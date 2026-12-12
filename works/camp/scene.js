@@ -180,6 +180,8 @@ export async function createCamp(host, options = {}) {
         ),
       );
     }
+    await renderer.compileAsync(scene, camera);
+    signal?.throwIfAborted();
     const ro = new ResizeObserver(() => resize()),
       io = new IntersectionObserver(([e]) => {
         visible = e.isIntersecting;
