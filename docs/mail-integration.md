@@ -27,27 +27,17 @@ VITE_PUBLIC_SITE_URL=https://<實際正式網域>/<實際專案路徑>/
 
 5. Pages 手動工作流程將站方的兩個公開設定傳給正式建置。執行 `npm run build` 產生 `dist/`，通過 `npm run test:release` 後上傳此目錄。開發伺服器保留 `/mail-test/`，`npm run build:qa` 將獨立測試頁及其收件者入口建在 `dist-qa/`。
 
-## 網站與作品接線
+## 正式產品與獨立測試接線
 
-| 來源 | 交給寄送模組的資料 |
-| --- | --- |
-| `src/features/correspondence/letter.js` 的 `draft(work)` | 沿用 `email / to / from / message`，在確認預覽前取得 `subject` 和作品支援的設定。燈光暖度 `warmth` 請給數值。 |
-| 作品的 `settingsFrom(draft)` 與 `shareHash(settings)` | 稱呼、署名、祝福及暖度經作品正規化後產生 `#view/3?…`。收件者 Email 和 OAuth 資料不進入序列化。Fragment 可以由持有連結的人讀取。 |
-| 作品的 `renderEmail(settings, {image, url})`、`plainEmail(settings, url)` | HTML 使用作品原版及其 escaping；`image` 為本封信的 `cid:…`。純文字內含相同的個人化內容與完整網址。 |
-| `captureStill(settings)` 回呼 | 傳回最終 PNG 或 JPEG Blob。測試頁以固定設定建立作品場景，呼叫既有 `scene.captureStill({personalized:true})` 並釋放場景。WebGL 輸出失敗時，使用作品 poster 和原有 `composeCard` 合成，預覽會註明靜態封面的暖度限制。 |
+主站 writing-desk 從 correspondence/drafts.js 取得當次卡面與表單。mail/review.js 在檢查寄送時建立快照，經 postcard.js 取得 HTML、純文字與 recipient-link.js 的分享網址，以 card-face.js 的 Canvas PNG 內嵌。使用者先在信件步驟授權，明確確認後才提交。收件者頁僅解讀網址和作品固定值。
 
-`mail-test/main.js` 是可執行範例。郵件層只依賴上述方法與作品 ID。已有 manifest 的作品可直接傳 manifest；「萬家燈火」在目前基底由作品現有的匯出組合。範例沿用 `3d/lantern` 提交 `5316b53` 的 `works/lantern/email/render.js`，Git blob 為 `cc8d22d9f066cb77b20b8ac0644071b9770129aa`。
+獨立 QA 頁 mail-test/main.js 使用同一套 delivery、OAuth、MIME 和 Gmail transport，搭配 mail-test/lantern-template.js、作品的 settingsFrom、shareHash 與 captureStill。此路徑保留燈光暖度、獨立 HTML、CID 與純文字驗收。正常書桌及正式編譯入口不載入 QA 頁。
 
-**給網站工程師**　每個寄送畫面建立一個 `createDelivery({onState})`。呼叫 `prepare(work, draft, {siteUrl, captureStill, showPreview})`。在 `showPreview` 顯示傳入的 `email / subject / html / plain / image / cid / url`，以該 Blob 替換預覽中的 CID。在此階段 await `loadGoogleIdentity()`，取得 `googleAuthorization(api, clientId)` 回傳的函式。待 `ready` 後，從確認按鈕 click **直接**呼叫 `delivery.confirm(authorize)`，再由 GIS 開啟視窗。請勿在這次 click 與 confirm 之間等待載圖或載入 SDK。[GIS Token Model](https://developers.google.com/identity/oauth2/web/guides/use-token-model)
-
-返回修改、換作品或卸載時呼叫 `reset()` 作廢既有快照與延遲授權回呼。正在 POST 時它會回傳 false，應讓同一控制器保有這次寄送直到結束。成功與結果不明均需由使用者明確開始另一封郵件。切換分頁後回來可繼續當前操作；強制關頁後可能無法取得 Gmail 回應，請核對 Gmail 寄件備份。應用程式不會跨頁或跨裝置追蹤郵件。
-
-主站的 `postcardMail(work)` 直接讀取共用編輯頁的插畫、作品配色與落款選項。`recipientUrl` 將稱呼、訊息與署名寫入展示網址。獨立測試頁使用萬家燈火專用的 `shareHash` 與 `readHash`，額外記錄燈光暖度。
 
 ## 封裝與提交
 
 - `src/features/mail/mime.js` 檢查單一收件地址與單行主旨，以 UTF-8 encoded-word 折行主旨，以 CRLF 封裝 multipart/alternative。第一部分為純文字，第二部分為 multipart/related，其第一部分為 HTML，第二部分為帶 Content-ID 的 inline 圖片。完整郵件轉成無 padding 的 Base64URL。署名只進入賀卡內容，Gmail 以授權帳號決定寄件身分。
-- `src/features/mail/oauth.js` 使用 Google 官方 SDK。僅明確確認時請求 token，檢查授予範圍與有效期。憑證僅存在當次呼叫的記憶體。沒有 refresh token、後端、資料庫或站內帳號。
+- `src/features/mail/oauth.js` 使用 Google 官方 SDK。在使用者授權操作時請求 token，檢查授予範圍與有效期。憑證僅存在當次呼叫的記憶體。沒有 refresh token、後端、資料庫或站內帳號。
 - `src/features/mail/gmail.js` 只 POST 到 `users/me/messages/send`，JSON 僅含 `raw`。401、403、配額限制及無效格式有各自提示。斷線、逾時、伺服器錯誤或無法確認的成功回應進入 `unknown`，不會自動重送。[Gmail 寄信指南](https://developers.google.com/workspace/gmail/api/guides/sending) · [messages.send](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/send)
 - `src/features/mail/delivery.js` 固定表單、作品參數、樣板與圖片，避免等待授權期間被修改。主要狀態為 `idle → validating → preparing → ready → authorizing → sending → sent`，另有 `preview / cancelled / failed / unknown`。
 - 輸入支援單一 ASCII 信箱、單行主旨（最多 256 個 UTF-16 code units）及最多 12 MiB 的 PNG/JPEG。地址驗證只檢查格式。此流程沒有開信追蹤或投遞保證。

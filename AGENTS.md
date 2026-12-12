@@ -1,8 +1,8 @@
 # Dearscape 工作指引
 
-- 網站入口為 `index.html` 與 `src/main.js`。本機啟動、測試及 Pages 操作見 [README](README.md)。
-- 擴充一件作品時，在 `works/<key>/` 維護它的素材與作品資料，沿用已有的 ID。首頁的精選順序和分類收錄由 `works/catalog.js` 管理。
-- 3D 製作先讀 [Three-Live 操作說明](tools/three-live/README.md) 與 [作者技能](.agents/skills/three-live-authoring/SKILL.md)。每件作品可在自己的 `authoring/` 保留原稿，在 `assets/` 放入確定要展示的輸出。網站以明確的 import 載入發布素材。
-- 三維場景掛載後回傳清理函式，離場時釋放渲染迴圈與 WebGL 資源。保留 poster 備援。
-- 修改長廊時保留前一章直到目標封面可繪製，並核對中途反向取消。瀏覽器測試中的 `check-scroll.cjs` 會比對實際封面像素。
-- 多 agent 分工可從同一提交建立獨立 Git worktree。每個 worktree 安裝自己的依賴，預覽可用 `npm run dev -- --port 5174`。測試其他埠時設定 `PREVIEW_URL` 為該預覽根網址（含結尾斜線）。
+1. 先讀 [產品規格](docs/product-spec.md)，確認目前已驗收的行為。
+2. 讀 [架構](docs/architecture.md) 找到狀態擁有者。更動路由要保護返回位置、未知 ID、舊 mail 和 view 連結。更動 Reel 要保護待播首幀、完整放映、疊化後預載及晚到取消。
+3. 作品改動先讀 [契約](docs/artwork-contract.md) 與 [來源](docs/artwork-sources.md)。保留穩定 ID、Poster、現有色票。製作 3D 時讀 [Three-Live 說明](tools/three-live/README.md) 與[作者技能](.agents/skills/three-live-authoring/SKILL.md)。作品自行釋放 renderer、動畫、監聽器及媒體來源。
+4. 長廊保留前章直至目標封面可畫，測中途反向取消與 cover 像素。維護信件時遵守 [郵件邊界](docs/mail-integration.md)。
+5. 依 [測試方法](docs/testing.md) 驗證改動。多位 Agent 可從同一提交建立獨立 worktree、各自 npm ci，測試指定含結尾斜線的 PREVIEW_URL。新增測試資料放 tests/fixtures/。
+6. 交付清楚標明 SHA、通過／失敗、模擬／實測。合併、實寄與部署遵循使用者本輪授權。[歷史索引](archive/README.md) 用於追溯原稿。

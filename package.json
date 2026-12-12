@@ -18,6 +18,8 @@
     "test:hero": "node tests/browser/check-hero.cjs",
     "test:contract": "node tests/browser/artwork-contract.mjs",
     "test:routes": "node tests/browser/routes.mjs",
+    "test:candidate": "node tests/browser/candidate.mjs",
+    "test:visual": "node tests/browser/visual.mjs",
     "test:cycle": "node tests/browser/reel-cycle.mjs",
     "test:recipient": "node tests/browser/recipient.mjs",
     "test:3d": "node tools/three-live/check.mjs",

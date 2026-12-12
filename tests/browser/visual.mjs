@@ -80,6 +80,13 @@ try {
     await page.locator(".candle-bow-button").click();
     await page.waitForFunction(()=>!document.querySelector(".recipient").classList.contains("candle-sealed"));
     await shot("candle-open");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    if (size === "desktop") await page.setViewportSize({ width: 1060, height: 528 });
+    await open("#edit/1");
+    await page.locator('[name=message]').fill("願你走到哪裡，都有人為你留一盞燈。".repeat(9));
+    await shot("long-desk");
+    await open("#view/1?message="+encodeURIComponent("祝福與你同行。".repeat(25)));
+    await shot("long-recipient");
     await page.close();
     console.log("PASS capture",size);
   }
