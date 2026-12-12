@@ -471,17 +471,22 @@ async function run() {
     await room(2, m);
     ok("E7 · browser pinch zoom remained available inside the exhibition");
     await mobile.close();
+    await p.setViewportSize({width:580,height:620});
     await p.goto(url + "#home/2");
-    await p.locator(".opening-enter:enabled").click();
+    const entry = p.locator(".opening-enter:enabled");
+    await entry.waitFor({timeout:60000});
+    const filmStart = Date.now();
+    await entry.click();
     await room(0);
     await p.waitForFunction(
       () =>
         document.querySelector('.scene-dot[aria-current="true"]')?.dataset
           .scene === "3",
       null,
-      { timeout: 14000 },
+      { timeout: 120000 },
     );
-    ok("A1 · live home carousel advanced automatically");
+    assert(Date.now() - filmStart >= 21000, "Fireworks advanced before the finale");
+    ok("A1 · the complete fireworks score advanced automatically");
     assert.deepEqual(errors, []);
     ok(
       "No application exceptions or failed desktop asset responses in exercised paths",

@@ -1,0 +1,28 @@
+{
+  "title": "Dearscape 02 璀璨跨年夜",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "recipientName": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "親愛的你"
+    },
+    "senderName": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "掛念你的朋友"
+    },
+    "message": {
+      "type": "string",
+      "maxLength": 180,
+      "default": "願新年的第一束光，照亮你期待的日子。"
+    },
+    "brilliance": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0.78
+    }
+  }
+}
