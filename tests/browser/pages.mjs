@@ -21,7 +21,7 @@ try {
   });
   page.on('pageerror', err => errors.push(err.message));
   mkdirSync('test-results/pages',{recursive:true});
-  for (const id of [1,2,3,4,5]) {
+  for (const id of [1,2,3,4,5,6,7]) {
     await page.goto(url + '#home/' + id);
     if (id === 1) await page.locator('.opening-enter:enabled').click({timeout:60000});
     await page.waitForFunction(id => location.hash === '#home/' + id &&
@@ -49,7 +49,7 @@ try {
   assert.ok(requests.every(request => request.startsWith(url)));
   assert.ok(requests.every(request => !/three-live|fixtures|review|authoring/.test(request)));
   assert.deepEqual(errors, []);
-  console.log('PASS production subpath, four WebGL works, coast film, fonts/covers, mail editing and recipient deep link');
+  console.log('PASS production subpath, six WebGL works, coast film, fonts/covers, mail editing and recipient deep link');
 } finally {
   await browser?.close();
   await server.close();
