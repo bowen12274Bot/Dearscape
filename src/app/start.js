@@ -6,6 +6,7 @@ import { entrance, preferredMode, saveMode } from "../features/home/entrance.js"
 import {
   draft,
   sheet,
+  fitEditor,
   presentation,
   confirmDialog,
   recipientUrl,
@@ -278,6 +279,7 @@ export function start(exhibitionGroups) {
         route === "view"
           ? presentation(current, new URLSearchParams(query))
           : sheet(current, route === "edit");
+      if (route === "edit") cleanup = fitEditor(app.querySelector(".workspace"));
       scrollTo({ top: 0, behavior: "instant" });
       if (route === "view") live(current);
       if (previous) {

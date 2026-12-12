@@ -531,6 +531,49 @@ dialog h2 {
   border: none;
 }
 .editing-desk header .brand { font-size: 24px; }
+@media (min-width: 751px) {
+  .editing-desk {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    justify-items: center;
+    height: 100dvh;
+    min-height: 0;
+    overflow: clip;
+    padding-block: clamp(8px, 2dvh, 24px);
+    row-gap: clamp(6px, 1.5dvh, 18px);
+  }
+  .editing-desk .workspace,
+  .editing-desk header {
+    width: 100%;
+    margin: 0;
+  }
+  .editing-desk .workspace {
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .editing-desk .workspace > * {
+    scale: var(--editor-scale, 1);
+    transform-origin: top center;
+  }
+  .editing-desk textarea { resize: none; }
+}
+@media (min-width: 751px) and (max-height: 700px) {
+  .editing-desk h1 { margin-block: 8px 12px; }
+  .editing-desk label { margin-bottom: 7px; }
+  .editing-desk input:not([type="checkbox"]),
+  .editing-desk textarea { padding-block: 6px; }
+  .editing-desk .footer-option { min-height: 36px; margin-bottom: 4px; }
+}
+@media (min-width: 751px) and (max-height: 570px) {
+  .editing-desk form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+  }
+  .editing-desk form > * { grid-column: 1 / -1; }
+  .editing-desk label:has([name="from"]),
+  .editing-desk label:has([name="email"]) { grid-column: auto; }
+}
 @media (max-width: 750px) {
   .editing-desk .workspace { grid-template-columns: minmax(0, 1fr); }
 }

@@ -29,6 +29,20 @@ function stationary(w, data) {
 function field(key, label, value, options = "") {
   return `<label>${label}<input name="${key}" value="${esc(value)}" ${options}></label>`;
 }
+// Measure the unscaled columns so fitting the preview never changes its line breaks.
+export function fitEditor(workspace) {
+  const columns = Array.from(workspace.children);
+  function fit() {
+    for (const column of columns) {
+      const scale = Math.min(1, workspace.clientHeight / (column.offsetHeight || 1));
+      column.style.setProperty("--editor-scale", scale);
+    }
+  }
+  fit();
+  const observer = new ResizeObserver(fit);
+  for (const box of [workspace, ...columns]) observer.observe(box);
+  return () => observer.disconnect();
+}
 function sheet(w, editing) {
   const data = draft(w);
   const navigation = header("風景目錄");
