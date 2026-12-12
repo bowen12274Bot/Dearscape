@@ -74,6 +74,8 @@ body.in-exhibition {
 }
 .landscape {
   inset: -6px;
+}
+.use-css-filter .landscape {
   filter: saturate(0.68) blur(2px);
 }
 .landscape canvas {
@@ -83,7 +85,7 @@ body.in-exhibition {
   transition: opacity var(--fog-ms) ease-in-out;
 }
 .has-landscape .fog-wash {
-  opacity: 0.56;
+  opacity: 0.62;
 }
 .atmosphere::after {
   content: "";
@@ -140,6 +142,7 @@ body.in-exhibition {
 .gallery-track {
   position: relative;
   height: calc(var(--plate-width) * 1.5 + 73px);
+  will-change: transform;
 }
 .art-piece {
   position: absolute;
@@ -148,7 +151,6 @@ body.in-exhibition {
   width: var(--plate-width);
   touch-action: pinch-zoom;
   margin: 0;
-  will-change: transform;
 }
 .art-object {
   display: block;

@@ -2,6 +2,8 @@ import { settings as S } from "./config.js";
 
 const WIDTH = 240,
   HEIGHT = 160;
+const LANDSCAPE_WIDTH = 640, LANDSCAPE_HEIGHT = 360;
+const LANDSCAPE_FILTER = "saturate(0.68) blur(1px)";
 function mist(ctx, x, y, rx, ry, color, alpha) {
   ctx.save();
   ctx.translate(x * WIDTH, y * HEIGHT);
@@ -95,7 +97,8 @@ class Dissolve {
 export class Fog {
   constructor(el) {
     this.el = el;
-    this.landscape = new Dissolve(el.querySelector(".landscape"), 960, 540);
+    this.landscape = new Dissolve(el.querySelector(".landscape"), LANDSCAPE_WIDTH, LANDSCAPE_HEIGHT);
+    this.scenery = new Map();
     this.wash = new Dissolve(el.querySelector(".fog-wash"), WIDTH, HEIGHT);
   }
   set(work) {
@@ -108,36 +111,52 @@ export class Fog {
     if (active) this.loadLandscape();
     else this.pending = null;
   }
+  async prepareLandscape(art) {
+    const image = new Image();
+    image.src = art;
+    await image.decode();
+    const plate = document.createElement("canvas");
+    plate.width = LANDSCAPE_WIDTH;
+    plate.height = LANDSCAPE_HEIGHT;
+    const ctx = plate.getContext("2d");
+    if ("filter" in ctx) ctx.filter = LANDSCAPE_FILTER;
+    else this.el.classList.add("use-css-filter");
+    const scale = Math.max((plate.width + 6) / image.naturalWidth, (plate.height + 6) / image.naturalHeight);
+    const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
+    ctx.drawImage(image, (plate.width - w) / 2, (plate.height - h) / 2, w, h);
+    return plate;
+  }
   async loadLandscape() {
     const { art } = this.work;
     this.pending = null;
     if (art === this.displayed) return;
-    const image = new Image();
-    this.pending = image;
-    image.src = art;
+    // Keep only recent small plates, including any decode already in flight.
+    const result = this.scenery.get(art) ?? this.prepareLandscape(art);
+    this.scenery.delete(art);
+    this.scenery.set(art, result);
+    if (this.scenery.size > 4) this.scenery.delete(this.scenery.keys().next().value);
+    this.pending = result;
+    let plate;
     try {
-      await image.decode();
+      plate = await result;
     } catch {
-      if (this.pending === image) {
+      if (this.scenery.get(art) === result) this.scenery.delete(art);
+      if (this.pending === result) {
         this.pending = null;
         this.displayed = null;
         this.el.classList.remove("has-landscape");
       }
       return;
     }
-    if (this.pending !== image) return;
+    if (this.pending !== result) return;
     this.pending = null;
-    this.landscape.set(ctx => {
-      const { width, height } = ctx.canvas;
-      const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
-      const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
-      ctx.drawImage(image, (width - w) / 2, (height - h) / 2, w, h);
-    });
+    this.landscape.set(ctx => ctx.drawImage(plate, 0, 0));
     this.displayed = art;
     this.el.classList.add("has-landscape");
   }
   destroy() {
     this.pending = null;
+    this.scenery.clear();
     this.landscape.destroy();
     this.wash.destroy();
   }

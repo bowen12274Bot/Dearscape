@@ -57,7 +57,7 @@ export class Gallery {
     this.el.style.setProperty("--plate-width", card + "px");
     for (const control of this.el.querySelectorAll("[data-shift]"))
       control.hidden = !this.loop;
-    this.update();
+    this.update(true);
   }
   async prepareVisible() {
     // Keep the previous room on screen until these particular covers can be painted.
@@ -112,20 +112,29 @@ export class Gallery {
       this.el.dataset.focus = focus;
       this.el.dataset.pigment = work.key;
     }
-    for (const node of this.nodes.values())
-      node.dataset.focused = String(node === featured);
+    if (featured !== this.featured) {
+      this.featured?.removeAttribute("data-focused");
+      featured.dataset.focused = "true";
+      this.featured = featured;
+    }
   }
-  update() {
+  update(resized = false) {
     const anchor = Math.floor(this.position + S.visibilityStep);
+    const first = this.loop ? Math.floor(this.position) - 1 : 0;
+    const last = this.loop
+      ? Math.ceil(this.position) + this.slots
+      : this.slots - 1;
+    // Between slot boundaries only the track moves. Keep coordinates local as it wraps.
+    this.track.style.transform = `translate3d(${(anchor - this.position) * this.step}px,0,0)`;
+    if (!resized && anchor === this.anchor && first === this.first && last === this.last)
+      return;
+    this.first = first;
+    this.last = last;
     this.anchor = anchor;
     this.memory.start = wrap(anchor, this.items.length);
     const visible = Array.from({ length: this.slots }, (_, i) =>
       this.items[wrap(anchor + i, this.items.length)].id);
     this.el.dataset.visible = visible.join(",");
-    const first = this.loop ? Math.floor(this.position) - 1 : 0;
-    const last = this.loop
-      ? Math.ceil(this.position) + this.slots
-      : this.slots - 1;
     for (const [slot, node] of this.nodes)
       if (slot < first || slot > last) {
         if (node === this.hovered) this.hovered = null;
@@ -139,7 +148,7 @@ export class Gallery {
         this.nodes.set(slot, node);
       }
       const logical = slot >= anchor && slot < anchor + this.slots;
-      const offset = this.padding + (slot - this.position) * this.step;
+      const offset = this.padding + (slot - anchor) * this.step;
       node.style.transform = `translate3d(${offset}px,0,0)`;
       node.setAttribute("aria-hidden", String(!logical));
       node.tabIndex = logical ? 0 : -1;
@@ -168,7 +177,7 @@ export class Gallery {
     tick(at);
   }
   stop() {
-    this.hovered = null;
+    this.hover(null);
     cancelAnimationFrame(this.frame);
     this.position = this.target = this.anchor;
     this.update();
