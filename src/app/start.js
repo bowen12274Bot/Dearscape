@@ -33,8 +33,8 @@ export function start(exhibitionGroups) {
     cleanup = () => {},
     epoch = 0,
     timer = 0,
-    heroVisible = true,
-    hold = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    heroVisible = true;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let mode = preferredMode(), entered = false, gate = null;
   let reelState = "preparing", standby = null, preloadTimer = 0;
   function displayMode() {
@@ -91,7 +91,7 @@ export function start(exhibitionGroups) {
   function schedule() {
     clearTimeout(timer);
     clearTimeout(preloadTimer);
-    if (route !== "home" || !heroVisible || !entered || hold || document.hidden ||
+    if (route !== "home" || !heroVisible || !entered || reducedMotion.matches || document.hidden ||
         reelState === "preparing") return;
     preloadNext();
     if (reelState === "film") return;
@@ -227,13 +227,6 @@ export function start(exhibitionGroups) {
     const at = works.findIndex((w) => w.id === id);
     if (at >= 0) change(at - works.findIndex((w) => w.id === selected));
   }
-  function setHold(value) {
-    hold = value;
-    const button = app.querySelector(".hold");
-    button.setAttribute("aria-label", hold ? "繼續輪播" : "暫停輪播");
-    button.innerHTML = icon(hold ? "play" : "pause", 14);
-    schedule();
-  }
   function render() {
     const [path, query = ""] = location.hash.slice(1).split("?");
     const [name, id] = path.split("/");
@@ -261,7 +254,7 @@ export function start(exhibitionGroups) {
       theme(current);
       document.body.classList.add("in-exhibition");
       app.innerHTML = deckMarkup(
-        hero(current, works, hold),
+        hero(current, works),
         exhibitionGroups,
         logo,
       );
@@ -360,7 +353,6 @@ export function start(exhibitionGroups) {
       if (act === "next" || act === "prev") {
         change(act === "next" ? 1 : -1);
       }
-      if (act === "hold") setHold(!hold);
       if (act === "display") switchMode(mode === "3d" ? "static" : "3d");
     } else {
       const a = e.target.closest("a");
@@ -400,17 +392,19 @@ export function start(exhibitionGroups) {
       e.target.closest("input,textarea,select,[contenteditable]")
     )
       return;
+    if (heroVisible && ["ArrowRight", "ArrowLeft"].includes(e.key)) {
+      e.preventDefault();
+      change(e.key === "ArrowRight" ? 1 : -1);
+      return;
+    }
     if (deck?.key(e)) return;
     if (heroVisible && /^[1-7]$/.test(e.key)) {
       e.preventDefault();
       location.hash = `mail/${e.key}`;
     }
-    if (["ArrowRight", "ArrowLeft"].includes(e.key) && heroVisible) {
-      e.preventDefault();
-      change(e.key === "ArrowRight" ? 1 : -1);
-    }
   });
   window.addEventListener("hashchange", navigate);
   document.addEventListener("visibilitychange", () => schedule());
+  reducedMotion.addEventListener("change", () => schedule());
   render();
 }

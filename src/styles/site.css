@@ -969,7 +969,6 @@ h1[tabindex="-1"]:focus {
   align-items: center;
 }
 .scene-dot,
-.scene-dock .hold,
 .descend {
   display: grid;
   place-items: center;
@@ -1003,7 +1002,6 @@ h1[tabindex="-1"]:focus {
 .day .scene-dot[aria-current="true"] span {
   background: #194947;
 }
-.scene-dock .hold,
 .descend {
   width: 44px;
   opacity: 0;
@@ -1011,25 +1009,17 @@ h1[tabindex="-1"]:focus {
   transition:
     opacity 0.18s ease,
     transform 0.24s ease;
-}
-.scene-dock .hold {
-  position: absolute;
-  left: calc(100% - 14px);
-  top: 6px;
-}
-.descend {
   transform: translateY(-7px);
   text-shadow: 0 1px 4px #0007;
 }
-.scene-dock:has(:focus-visible:not([data-pointer-focus])) :is(.descend, .hold),
-.scene-dock.touch-open :is(.descend, .hold) {
+.scene-dock:has(:focus-visible:not([data-pointer-focus])) .descend,
+.scene-dock.touch-open .descend {
   opacity: 1;
   transform: none;
   pointer-events: auto;
 }
 @media (hover: hover) {
-  .scene-dock:hover :is(.descend, .hold),
-  .scene-dock:has(.hold:hover) :is(.descend, .hold) {
+  .scene-dock:hover .descend {
     opacity: 1;
     transform: none;
     pointer-events: auto;
@@ -1046,9 +1036,6 @@ h1[tabindex="-1"]:focus {
 @media (max-height: 550px) {
   .scene-dock {
     padding-top: 0;
-  }
-  .scene-dock .hold {
-    top: 0;
   }
   .scene-dock .descend {
     height: 36px;

@@ -44,6 +44,8 @@ async function run() {
     {
       await page.goto(url + "#home/5");
       await page.locator(".opening-enter:enabled").click();
+      assert.equal(await page.locator(".scene-dock button").count(), 7);
+      assert.equal(await page.locator(".scene-dock a").count(), 1);
       for (const width of [1180, 700, 390]) {
         await page.setViewportSize({ width, height: 760 });
         await page.waitForFunction(() => {
@@ -69,9 +71,18 @@ async function run() {
     await page.keyboard.press("ArrowLeft");
     assert.equal(await page.locator(".old-frame").count(), 0);
     await page.emulateMedia({reducedMotion:"no-preference"});
-    for (const selector of [".next", '.scene-dot[data-scene="5"]']) {
+    for (const selector of [".next", ".prev", '.scene-dot[data-scene="5"]']) {
       const control = page.locator(selector);
       await control.click();
+      for (const key of ["ArrowRight", "ArrowLeft"]) {
+        const previous = page.url();
+        await page.keyboard.press(key);
+        assert.notEqual(page.url(), previous);
+        const focused = page.locator(":focus");
+        assert.equal(await focused.evaluate(el => getComputedStyle(el).outlineStyle), "none");
+        if (selector.startsWith(".scene-dot"))
+          assert.equal(await focused.getAttribute("aria-current"), "true");
+      }
       await page.keyboard.press("F11");
       await page.evaluate(() => document.documentElement.requestFullscreen());
       assert.equal(await control.evaluate(el => getComputedStyle(el).outlineStyle), "none");
@@ -81,7 +92,7 @@ async function run() {
       await page.keyboard.press("Tab");
       assert.equal(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), "solid");
     }
-    console.log("PASS hero control focus after fullscreen and Tab");
+    console.log("PASS pointer focus across arrow shortcuts and fullscreen, visible focus on Tab");
     await checkContinuousReel(page);
   } finally {
     await browser.close();
@@ -142,16 +153,16 @@ async function checkContinuousReel(page) {
     assert.equal(await stage.getAttribute("data-landscape"), key);
     console.log("PASS automatically promoted prepared renderer", key);
   }
-  await page.locator(".hold").click();
+  await page.emulateMedia({reducedMotion:"reduce"});
   await page.locator('.scene-dot[data-scene="4"]').click();
   await page.locator('.stage[data-landscape="candle"][data-playback="playing"]').waitFor({timeout:60000});
   await page.waitForTimeout(8500);
   assert.equal(await stage.getAttribute("data-landscape"), "candle");
-  await page.locator(".hold").click();
+  await page.emulateMedia({reducedMotion:"no-preference"});
   await page.locator('.stage[data-landscape="coast"][data-playback="playing"]').waitFor({timeout:60000});
   await page.locator(".display-mode").click();
   assert.equal(await page.locator(".hero .film-slot").count(), 0);
   assert.deepEqual(errors, []);
-  console.log("PASS manual selection, slow preload, natural endings, wraparound, explicit pause and cleanup");
+  console.log("PASS manual selection, slow preload, natural endings, wraparound, reduced motion and cleanup");
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });

@@ -57,7 +57,11 @@ export class Exhibition {
     root.addEventListener("pointerout", (e) => hover(e, e.relatedTarget), opts);
     root.addEventListener("pointerdown", (e) => this.down(e), opts);
     root.addEventListener("focusin", (e) => {
-      if (e.target !== this.pointerFocusedControl) this.clearPointerFocus();
+      if (e.target === this.pointerFocusedControl) return;
+      // The reel moves focus to the selected dot, even when a pointer started it.
+      const followsDot = this.pointerFocusedControl?.matches(".scene-dot") &&
+        e.relatedTarget === this.pointerFocusedControl && e.target.matches(".scene-dot");
+      this.setPointerFocus(followsDot ? e.target : null);
     }, opts);
     root.addEventListener(
       "pointermove",
@@ -163,12 +167,8 @@ export class Exhibition {
     }
   }
   down(e) {
-    this.clearPointerFocus();
     const control = e.target.closest("button, a[href]");
-    if (control && e.isPrimary && e.button === 0) {
-      this.pointerFocusedControl = control;
-      control.setAttribute("data-pointer-focus", "");
-    }
+    this.setPointerFocus(e.isPrimary && e.button === 0 ? control : null);
     this.releaseCover();
     this.blockClick = false;
     if (!e.isPrimary) {
@@ -193,9 +193,10 @@ export class Exhibition {
       this.touch.pressedCover = null;
     }
   }
-  clearPointerFocus() {
+  setPointerFocus(control) {
     this.pointerFocusedControl?.removeAttribute("data-pointer-focus");
-    this.pointerFocusedControl = null;
+    this.pointerFocusedControl = control;
+    control?.setAttribute("data-pointer-focus", "");
   }
   up(e) {
     const g = this.touch;
@@ -230,7 +231,7 @@ export class Exhibition {
   key(e) {
     // Browser shortcuts such as F11 can change :focus-visible without moving focus.
     if (["Tab", "Enter", " ", "ArrowLeft", "ArrowRight", "ArrowDown", "ArrowUp", "PageDown", "PageUp"].includes(e.key))
-      this.clearPointerFocus();
+      this.setPointerFocus(null);
     if (["ArrowDown", "PageDown", "ArrowUp", "PageUp"].includes(e.key)) {
       e.preventDefault();
       if (!e.repeat)
