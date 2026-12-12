@@ -38,8 +38,10 @@ export function editorMarkup(w,d,returnHash,style) {
       <form id="envelope-form">
         ${textInput("email","收件者 Email",'type="email" required maxlength="254" placeholder="name@example.com"')}
         ${textInput("subject","郵件主旨",'required maxlength="256"')}
-        <button type="button" data-authorize hidden>授權 Gmail 寄件帳號</button>
-        <p data-mail-status role="status"></p>
+        <div class="mail-authorization">
+          <button type="button" data-authorize aria-describedby="mail-status" hidden>授權 Gmail 寄件帳號</button>
+          <p id="mail-status" data-mail-status role="status"></p>
+        </div>
         <div class="editor-actions"><button type="button" class="quiet" data-card-back>← 返回改卡片</button>
         <button class="primary" type="submit">檢查寄送內容</button></div>
       </form></div>

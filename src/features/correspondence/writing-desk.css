@@ -53,7 +53,15 @@
 .art-picker [role=status] { margin:6px 0 0; font:14px/1.5 var(--sans); }
 .art-picker [role=status]:empty { display:none; }
 .writing-desk .notes button.quiet { background:transparent; border:0; text-decoration:underline; padding:6px 0; cursor:pointer; }
-[data-mail-status] { font:14px/1.5 var(--sans); }
+.mail-authorization {
+  display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px;
+  padding-block:12px 22px;
+}
+.mail-authorization button { flex:none; min-height:40px; padding-inline:12px; }
+.mail-authorization [data-mail-status] {
+  flex:1 1 10em; min-width:0; margin:0;
+  font:14px/1.6 var(--sans); color:var(--editor-secondary); overflow-wrap:anywhere;
+}
 .writing-desk :is([data-authorize],.primary):disabled { opacity:.55; cursor:default; }
 @media (max-width:750px) { .writing-desk .paper-wrap { width:100%; } }
 @media (min-width:751px) and (min-height:701px) {
