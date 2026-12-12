@@ -16,7 +16,7 @@ async function run() {
   const browser = await chromium.launch({
     channel: process.env.BROWSER_CHANNEL || "chrome",
     headless: true,
-    args: ["--enable-unsafe-swiftshader"],
+    args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
   });
   const ctx = await browser.newContext({
     viewport: { width: 1440, height: 900 },
@@ -24,6 +24,10 @@ async function run() {
   });
   const p = await ctx.newPage();
   p.setDefaultTimeout(10000);
+  const winterDrawn = () => p.waitForFunction(
+    () => document.querySelector(".hero .stage canvas")?.style.opacity === "1",
+    null, {timeout:60000},
+  );
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("response", (r) => {
@@ -93,17 +97,13 @@ async function run() {
     await p.goto(url);
     await p.locator(".opening-enter:enabled").click({timeout:60000});
     await room(0);
-    await p.waitForFunction(
-      () => document.querySelector(".stage canvas")?.style.opacity === "1",
-    );
+    await winterDrawn();
     assert.equal(await p.locator(".scene-dot").count(), 7);
     await shot("01-home");
     await p.locator(".next").click();
     assert.match(await active().locator("h1").innerText(), /璀璨/);
     await p.keyboard.press("ArrowLeft");
-    await p.waitForFunction(
-      () => document.querySelector(".stage canvas")?.style.opacity === "1",
-    );
+    await winterDrawn();
     await p.locator(".scene-dots").hover();
     await p.locator(".descend").click();
     await room(1);
@@ -176,9 +176,7 @@ async function run() {
       await p.keyboard.press("ArrowUp");
       await room(i);
     }
-    await p.waitForFunction(
-      () => document.querySelector(".hero canvas")?.style.opacity === "1",
-    );
+    await winterDrawn();
     ok(
       "A3/F1 · returned through all rooms, home restored WebGL, gallery ignored numeric shortcut",
     );
@@ -438,7 +436,9 @@ async function run() {
     const art = await fig(5, m).locator(".art-object").boundingBox(),
       x = Math.round(art.x + art.width / 2),
       y = Math.round(art.y + art.height / 2);
-    await m.touchscreen.tap(x, y);
+    // Keep the tap on the same touch input session as the preceding swipes.
+    await touch("touchStart", [[x, y]]);
+    await touch("touchEnd", []);
     await m.locator(".letter").waitFor();
     assert.match(m.url(), /#mail\/5$/);
     assert.equal(await m.evaluate(() => visualViewport.scale), 1);
