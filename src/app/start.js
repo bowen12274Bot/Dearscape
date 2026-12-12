@@ -2,6 +2,7 @@ import { featured as works } from "../../works/catalog.js";
 import { Exhibition, deckMarkup } from "../features/gallery/deck.js";
 import { roomKeys } from "../features/gallery/config.js";
 import { hero, updateHero } from "../features/home/hero.js";
+import { entrance, preferredMode, saveMode } from "../features/home/entrance.js";
 import {
   draft,
   sheet,
@@ -32,6 +33,15 @@ export function start(exhibitionGroups) {
     timer = 0,
     heroVisible = true,
     hold = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let mode = preferredMode(), entered = false, gate = null;
+  let reelState = "preparing";
+  function displayMode() {
+    const button = app.querySelector(".display-mode");
+    if (!button) return;
+    button.innerHTML = icon(mode === "3d" ? "cube" : "picture", 19);
+    button.setAttribute("aria-pressed", String(mode === "3d"));
+    button.title = mode === "3d" ? "切換至靜態圖片" : "切換至 3D 放映";
+  }
   function theme(w) {
     document.body.classList.toggle("day", w.id === 5);
     document.body.style.setProperty("--ink", w.ink);
@@ -39,6 +49,9 @@ export function start(exhibitionGroups) {
   }
   function teardown() {
     epoch++;
+    gate?.close();
+    gate = null;
+    reelState = "preparing";
     cleanup();
     cleanup = () => {};
     clearTimeout(timer);
@@ -54,9 +67,10 @@ export function start(exhibitionGroups) {
       /* Poster is available independently of WebGL. */
     }
   }
-  function schedule() {
+  function schedule(waitingForControls = false) {
     clearTimeout(timer);
-    if (route !== "home" || !heroVisible || hold || document.hidden) return;
+    if (route !== "home" || !heroVisible || !entered || hold || document.hidden ||
+        reelState === "preparing" || reelState === "film") return;
     timer = setTimeout(
       () => {
         const focused = document.activeElement;
@@ -67,17 +81,92 @@ export function start(exhibitionGroups) {
           hovering ||
           (focused?.closest(".hero") &&
             focused.matches("a,button") &&
-            !focused.matches(".hold"))
+            !focused.matches(".hold,.display-mode"))
         )
-          schedule();
+          schedule(true);
         else change(1);
       },
-      current.moving ? 19000 : 8500,
+      reelState === "ended" ? (waitingForControls ? 800 : 100) : (reelState === "ambient" ? 19000 : 8500),
     );
   }
-  function watch(w) {
-    live(w);
-    schedule();
+  function switchMode(next) {
+    mode = next;
+    saveMode(mode);
+    teardown();
+    watch(current);
+  }
+  async function watch(w) {
+    const token = epoch;
+    const stage = app.querySelector(".hero .stage");
+    delete stage.dataset.shot;
+    const loading = new AbortController();
+    let scene, timeout;
+    const active = () => token === epoch && !loading.signal.aborted;
+    cleanup = () => {
+      clearTimeout(timeout);
+      loading.abort();
+      scene?.dispose();
+    };
+    function play() {
+      if (!active()) return;
+      entered = true;
+      gate?.close();
+      gate = null;
+      stage.dataset.playback = scene ? "playing" : "static";
+      reelState = scene?.hasEnding ? "film" : scene ? "ambient" : "static";
+      scene?.start();
+      schedule();
+    }
+    function failed() {
+      if (!active()) return;
+      cleanup();
+      stage.dataset.playback = "static";
+      if (gate) gate.failed();
+      else {
+        reelState = "static";
+        schedule();
+      }
+    }
+    displayMode();
+    stage.dataset.playback = "preparing";
+    if (!entered) {
+      gate = entrance(w, mode, {
+        enter: play,
+        retry() { teardown(); watch(w); },
+        usePoster() { switchMode("static"); },
+      });
+    }
+    timeout = setTimeout(failed, 45000);
+    try {
+      // Give the entrance a paint before initialization allocates the scene.
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      if (!active()) return;
+      if (mode === "3d" && w.moving) {
+        const mod = await w.loadScene();
+        if (!active()) return;
+        const prepared = await mod.prepareScene(stage, w, {
+          signal: loading.signal,
+          onUnavailable: failed,
+          onShotChange(name) { if (active()) stage.dataset.shot = name; },
+          onEnded() {
+            if (!active()) return;
+            reelState = "ended";
+            schedule();
+          },
+        });
+        if (!active()) { prepared.dispose(); return; }
+        scene = prepared;
+      } else {
+        const poster = new Image();
+        poster.src = w.art;
+        await poster.decode();
+      }
+      if (!active()) return;
+      clearTimeout(timeout);
+      stage.dataset.playback = "ready";
+      if (gate) gate.ready();
+      else play();
+    } catch { failed(); }
   }
   function showSection(index) {
     teardown();
@@ -154,6 +243,8 @@ export function start(exhibitionGroups) {
         exhibitionGroups,
         logo,
       );
+      app.querySelector(".hero header").insertAdjacentHTML("beforeend",
+        '<button type="button" class="display-mode" data-act="display" aria-label="3D 放映"></button>');
       deck = new Exhibition(
         app.firstElementChild,
         exhibitionGroups,
@@ -249,6 +340,7 @@ export function start(exhibitionGroups) {
         change(act === "next" ? 1 : -1);
       }
       if (act === "hold") setHold(!hold);
+      if (act === "display") switchMode(mode === "3d" ? "static" : "3d");
       if (act === "cancel") button.closest("dialog").close();
       if (act === "confirm") {
         button.closest("dialog").close();
@@ -279,7 +371,7 @@ export function start(exhibitionGroups) {
   });
   window.addEventListener("keydown", (e) => {
     if (
-      !["home", "index"].includes(route) ||
+      gate || !["home", "index"].includes(route) ||
       e.metaKey ||
       e.ctrlKey ||
       e.altKey ||
@@ -299,6 +391,6 @@ export function start(exhibitionGroups) {
     }
   });
   window.addEventListener("hashchange", navigate);
-  document.addEventListener("visibilitychange", schedule);
+  document.addEventListener("visibilitychange", () => schedule());
   render();
 }

@@ -16,7 +16,7 @@ async function run() {
   const browser = await chromium.launch({
     channel: process.env.BROWSER_CHANNEL || "chrome",
     headless: true,
-    args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
+    args: ["--enable-unsafe-swiftshader"],
   });
   const ctx = await browser.newContext({
     viewport: { width: 1440, height: 900 },
@@ -91,6 +91,7 @@ async function run() {
   };
   try {
     await p.goto(url);
+    await p.locator(".opening-enter:enabled").click({timeout:60000});
     await room(0);
     await p.waitForFunction(
       () => document.querySelector(".stage canvas")?.style.opacity === "1",
@@ -407,6 +408,7 @@ async function run() {
       await sleep(630);
     };
     await m.goto(url);
+    await m.locator(".opening-enter:enabled").tap({timeout:60000});
     await room(0, m);
     await swipe(160, 590, 149, 260);
     await room(1, m);
@@ -470,6 +472,7 @@ async function run() {
     ok("E7 · browser pinch zoom remained available inside the exhibition");
     await mobile.close();
     await p.goto(url + "#home/2");
+    await p.locator(".opening-enter:enabled").click();
     await room(0);
     await p.waitForFunction(
       () =>

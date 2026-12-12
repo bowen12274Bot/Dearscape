@@ -13,7 +13,7 @@ export default {
   accent: "#f5be98",
   pigments: ["#263245", "#485571", "#b0b9cd", "#b68c7a"],
   moving: true,
-  loadScene: () => import("../../src/scenes/scenic-plate.js"),
+  loadScene: () => import("./scene.js"),
   art: poster,
   cover,
 };

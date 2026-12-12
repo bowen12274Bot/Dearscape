@@ -23,6 +23,7 @@ try {
   mkdirSync('test-results/pages',{recursive:true});
   for (const id of [1,5]) {
     await page.goto(url + '#home/' + id);
+    if (id === 1) await page.locator('.opening-enter:enabled').click({timeout:60000});
     await page.waitForFunction(id => location.hash === '#home/' + id && document.querySelector('.stage canvas')?.style.opacity === '1', id);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({path:'test-results/pages/home-' + id + '.jpg'});

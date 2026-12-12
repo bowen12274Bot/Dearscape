@@ -7,6 +7,8 @@ const esc = (s) =>
       ],
   );
 const icons = {
+  cube: '<path d="m12 2 9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10"/>',
+  picture: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 5 5 3-3 5 5"/><circle cx="15" cy="9" r="1"/>',
   left: '<path d="m14 5-7 7 7 7"/>',
   right: '<path d="m9 5 7 7-7 7"/>',
   down: '<path d="M12 3v17m-7-7 7 7 7-7"/>',
@@ -29,4 +31,4 @@ const header = (back = "") =>
 const stage = (w) =>
   `<div class="stage" data-landscape="${w.key}" style="background-image:url('${w.art}')" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>`;
 
-export { esc, icon, logo, stamp, mark, header, stage };
+export { esc, icon, logo, star as crest, stamp, mark, header, stage };

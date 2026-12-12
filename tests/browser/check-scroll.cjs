@@ -80,6 +80,7 @@ async function run() {
     const releaseBirthday = await holdCover("candle");
     const releaseTravel = await holdCover("camp");
     await page.goto(url, { waitUntil: "domcontentloaded" });
+    await page.locator(".opening-enter:enabled").click({timeout:60000});
     const waitForSection = (index) =>
       page.waitForFunction(
         (index) =>

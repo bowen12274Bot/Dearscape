@@ -1,8 +1,8 @@
 import * as T from "three";
 
 // A moving, relief-mapped scenic plate. Depth is an art-directed approximation.
-export function mountScene(host, work) {
-  if (!work.moving || matchMedia("(prefers-reduced-motion: reduce)").matches)
+export function mountScene(host, work, options = {}) {
+  if (!work.moving || (!options.onReady && matchMedia("(prefers-reduced-motion: reduce)").matches))
     return () => {};
   let renderer;
   try {
@@ -11,7 +11,8 @@ export function mountScene(host, work) {
       antialias: false,
       powerPreference: "low-power",
     });
-  } catch {
+  } catch (error) {
+    options.onError?.(error);
     return () => {};
   }
   const coast = work.key === "coast";
@@ -86,6 +87,7 @@ export function mountScene(host, work) {
   });
   scene.add(new T.Points(flecks, pigment));
   let disposed = false,
+    playing = !options.onReady,
     ready = false,
     visible = false,
     frame = 0,
@@ -123,7 +125,7 @@ export function mountScene(host, work) {
   function sync() {
     cancelAnimationFrame(frame);
     last = 0;
-    if (!disposed && ready && visible && !document.hidden)
+    if (!disposed && playing && ready && visible && !document.hidden)
       frame = requestAnimationFrame(tick);
   }
   const io = new IntersectionObserver(([e]) => {
@@ -143,6 +145,7 @@ export function mountScene(host, work) {
   function lost(e) {
     e.preventDefault();
     ready = false;
+    options.onUnavailable?.();
     canvas.style.opacity = "0";
     sync();
   }
@@ -158,12 +161,16 @@ export function mountScene(host, work) {
       uniforms.plate.value = tex;
       ready = true;
       resize();
+      renderer.render(scene, camera);
+      canvas.style.opacity = "1";
+      options.onReady?.(() => { playing = true; sync(); });
       sync();
     },
     undefined,
-    () => {},
+    error => options.onError?.(error),
   );
   return () => {
+    if (disposed) return;
     disposed = true;
     cancelAnimationFrame(frame);
     io.disconnect();
@@ -180,4 +187,19 @@ export function mountScene(host, work) {
     renderer.forceContextLoss();
     canvas.remove();
   };
+}
+
+export function prepareScene(host, work, { signal, onUnavailable }) {
+  return new Promise((resolve, reject) => {
+    signal.throwIfAborted();
+    const dispose = mountScene(host, work, {
+      onReady: start => resolve({ start, dispose }),
+      onError: reject,
+      onUnavailable,
+    });
+    signal.addEventListener("abort", () => {
+      dispose();
+      reject(signal.reason);
+    }, { once: true });
+  });
 }

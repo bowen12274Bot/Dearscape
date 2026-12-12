@@ -1,0 +1,31 @@
+.entrance {
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  color: #fbf3e6;
+  background: linear-gradient(180deg, #0c152d8c, #14182cc9 58%, #0b1022dc),
+    var(--opening-art) center / cover, #151d32;
+}
+.entrance[open] { display: grid; place-items: center; }
+.opening-center { text-align: center; }
+.opening-center .crest { width: 34px; height: 34px; color: #f1d3ab; }
+.entrance[data-state="loading"] .crest { animation: opening-light 1.8s ease-in-out infinite alternate; }
+@keyframes opening-light { to { opacity: .36; } }
+.opening-wordmark { font: italic clamp(56px, 8vw, 106px)/1.2 var(--latin); letter-spacing: -.075em; }
+.opening-status { margin-top: 1.6rem; font-size: .85rem; letter-spacing: .16em; }
+.opening-enter { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; border: 0; }
+.opening-enter:enabled { cursor: pointer; }
+.entrance .opening-enter:focus-visible { outline: none; }
+.opening-center:has(~ .opening-enter:focus-visible) .opening-status { text-decoration: underline; text-underline-offset: .5em; }
+.opening-options { position: absolute; bottom: max(4vh, env(safe-area-inset-bottom)); display: flex; gap: 1.2rem; }
+.opening-options button { padding: .8rem; background: transparent; color: inherit; border: 0; font-size: .8rem; }
+.display-mode { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: #10182b30; color: inherit; border: 1px solid currentColor; }
+.display-mode:hover { background: #10182b55; }
+@media (prefers-reduced-motion: reduce) {
+  .entrance[data-state="loading"] .crest { animation: none; }
+}

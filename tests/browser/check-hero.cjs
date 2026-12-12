@@ -39,8 +39,9 @@ async function run() {
   });
   try {
     const page = await browser.newPage();
-    for (const id of [1, 5]) {
-      await page.goto(url + "#home/" + id);
+    {
+      await page.goto(url + "#home/5");
+      await page.locator(".opening-enter:enabled").click();
       await page.waitForFunction(() => document.querySelector(".stage canvas")?.style.opacity === "1");
       for (const width of [1180, 700, 390]) {
         await page.setViewportSize({ width, height: 760 });
