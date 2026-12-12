@@ -1,4 +1,6 @@
 import { esc, icon, mark, header, stage } from "../../app/markup.js";
+import { defaultLayout } from "./card-face.js";
+import { editorMarkup, cardFace } from "./editor-markup.js";
 const drafts = new Map();
 const draft = (w) => {
   if (!drafts.has(w.id))
@@ -7,6 +9,8 @@ const draft = (w) => {
       from: "遠方的朋友",
       message: w.wish,
       email: "",
+      subject: "Dearscape｜" + w.title,
+      layout: defaultLayout(),
       showFooter: true,
     });
   return drafts.get(w.id);
@@ -18,16 +22,6 @@ function recipientUrl(w, data) {
     message: data.message,
   });
   return `#view/${w.id}?${p}`;
-}
-function stationary(w, data) {
-  return `<article class="letter" aria-label="${esc(w.title)}明信片">
-    <div class="still"><img src="${w.art}" alt="${esc(w.title)}靜態場景"></div>
-    <div class="writing"><span class="to" data-out="to">${esc(data.to)}</span><p data-out="message">${esc(data.message)}</p><span class="from" data-out="from">${esc(data.from)}</span></div>
-    <footer${data.showFooter ? "" : " hidden"}><span>Dearscape</span><small>Correspondence Nº ${w.num}</small></footer>
-  </article>`;
-}
-function field(key, label, value, options = "") {
-  return `<label>${label}<input name="${key}" value="${esc(value)}" ${options}></label>`;
 }
 // Measure the unscaled columns so fitting the preview never changes its line breaks.
 export function fitEditor(workspace) {
@@ -54,20 +48,8 @@ function stationeryStyle(work) {
 function sheet(w, editing, returnHash) {
   const data = draft(w);
   const navigation = header("風景目錄");
-  const preview = `<div class="paper-wrap">${stationary(w, data)}${editing ? "" : `<div class="mail-links"><a href="${esc(recipientUrl(w, data))}">${icon("play", 15)} 欣賞動態賀卡</a><a href="#home">前往 Dearscape ${icon("open", 13)}</a></div>`}</div>`;
-  if (editing) {
-    return `<div class="desk editing-desk" ${stationeryStyle(w)}><div class="workspace">${preview}
-      <section class="notes"><p class="english" lang="en">${esc(w.en)}</p><h1>${esc(w.title)}</h1>
-        <form id="edit-form">
-          ${field("to", "收件人稱呼", data.to, 'maxlength="40" required')}
-          <label>祝福文字<textarea name="message" maxlength="180" rows="3" required>${esc(data.message)}</textarea></label>
-          ${field("from", "署名", data.from, 'maxlength="40" required')}
-          ${field("email", "收件者 Email", data.email, 'type="email" required maxlength="254" placeholder="name@example.com" autocomplete="off"')}
-          <label class="footer-option"><input type="checkbox" name="showFooter" ${data.showFooter ? "checked" : ""}>顯示底部落款（Dearscape 與作品編號）</label>
-          <div class="editor-actions"><button class="primary" type="submit">預覽郵件 ${icon("right", 16)}</button><a class="quiet" href="${esc(returnHash)}">返回選卡</a></div>
-        </form>
-      </section></div></div>`;
-  }
+  if (editing) return editorMarkup(w,data,returnHash,stationeryStyle(w));
+  const preview = `<div class="paper-wrap">${cardFace(w,data,false)}<div class="mail-links"><a href="${esc(recipientUrl(w, data))}">${icon("play",15)} 欣賞動態賀卡</a><a href="#home">前往 Dearscape ${icon("open",13)}</a></div></div>`;
   return `<div class="desk" ${stationeryStyle(w)}>${navigation}<div class="workspace">${preview}<section class="notes">${mark(w)}<p class="english">The correspondence</p><h1>靜態郵件範例</h1><p class="prose">收件人打開郵件時，會先看到這張靜態賀卡，也能循連結走進動態風景。</p><a class="primary" href="#edit/${w.id}">選用這張賀卡 ${icon("right", 16)}</a><a class="quiet" href="#index">回目錄挑選</a></section></div></div>`;
 }
 function presentation(w, q) {

@@ -20,10 +20,22 @@ try {
   page.on("pageerror", e => exceptions.push(e.message));
   const open = async (url, id) => {
     await page.goto(url + "#edit/" + id);
-    await page.locator('[name="email"]').fill("recipient@example.org");
     await page.locator('[name="message"]').fill(warning);
     await page.locator('[name="showFooter"]').setChecked(id % 2 === 0);
+    if (id === 3) {
+      await page.locator(".photo-target").click();
+      await page.locator(".art-picker input[type=file]").setInputFiles("works/coast/assets/poster.webp");
+      await page.waitForFunction(() => document.querySelector(".photo-target img").src.startsWith("blob:"));
+      const target = page.locator('[data-key="message"]');
+      await target.click();
+      await target.press("Shift+ArrowUp");
+      await page.locator('[data-type="size"]').selectOption("30");
+      await page.locator('[data-type="family"]').selectOption("kai");
+      await page.locator('[data-type="bold"]').click();
+    }
     await page.locator("#edit-form button[type=submit]").click();
+    await page.locator('[name="email"]').fill("recipient@example.org");
+    await page.locator('[name="subject"]').fill("一封山海來信");
   };
   const dialog = page.locator(".mail-review");
   const frame = dialog.frameLocator("iframe");
@@ -37,12 +49,15 @@ try {
   mkdirSync("test-results/mail", { recursive: true });
   for (let id = 1; id <= 7; id++) {
     await open(builtRoot, id);
+    await page.locator("#envelope-form button[type=submit]").click();
     await page.locator('.mail-review[data-state="preview"]').waitFor();
     const hash = new URL(await frame.locator("a").getAttribute("href")).hash;
     assert.ok(hash.startsWith("#view/" + id + "?"));
     assert.equal(new URLSearchParams(hash.split("?")[1]).get("message"), warning);
     assert.ok(!hash.includes("example.org"));
-    assert.equal((await frame.locator("body").innerText()).includes("Correspondence Nº"), id % 2 === 0);
+    assert.equal((await frame.locator("img").getAttribute("alt")).includes("Correspondence Nº"), id % 2 === 0);
+    assert.equal(await frame.locator("img").getAttribute("src"),
+      await page.locator(".print-surface canvas").evaluate(canvas => canvas.toDataURL("image/png")));
     await frame.locator("img").evaluate(img => img.decode());
     assert.ok(await dialog.locator("[data-send]").isHidden());
     if (id === 4) await page.screenshot({ path: "test-results/mail/editor-preview.jpg" });
@@ -78,19 +93,23 @@ try {
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await open(configuredRoot, 3);
-  await page.locator('.mail-review[data-state="ready"]').waitFor();
   assert.equal(await page.evaluate(() => window.consent), undefined);
-  await dialog.locator("[data-send]").click();
+  await page.locator("[data-authorize]").click();
   await page.evaluate(() => window.consent.error_callback({ type: "popup_closed" }));
-  await page.locator('.mail-review[data-state="cancelled"]').waitFor();
+  assert.equal(await page.locator("#envelope-form button[type=submit]").isDisabled(),true);
   assert.equal(posts.length, 0);
-  await dialog.locator("[data-back]").click();
+  await page.locator("[data-card-back]").click();
   assert.equal(await page.locator('[name="message"]').inputValue(), warning);
   await page.locator("#edit-form button[type=submit]").click();
+  assert.equal(await page.locator('[name="subject"]').inputValue(),"一封山海來信");
+  await page.locator("[data-authorize]").click();
+  await page.evaluate(() => window.consent.callback({ access_token: "synthetic", expires_in: 3600 }));
+  await page.locator("#envelope-form button[type=submit]").click();
   await page.locator('.mail-review[data-state="ready"]').waitFor();
   const image = (await frame.locator("img").getAttribute("src")).split(",")[1];
+  assert.equal(posts.length, 0);
+  assert.ok((await dialog.locator(".envelope").innerText()).includes("一封山海來信"));
   await dialog.locator("[data-send]").click();
-  await page.evaluate(() => window.consent.callback({ access_token: "synthetic", expires_in: 3600 }));
   await page.locator('.mail-review[data-state="sent"]').waitFor();
   assert.equal(posts.length, 1);
   const mime = Buffer.from(posts[0], "base64url").toString("ascii");

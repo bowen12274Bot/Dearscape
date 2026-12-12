@@ -41,6 +41,6 @@ npm run dev
 
 測試預設使用已安裝的 Chrome。截圖、模型和測試報告在 `test-results/`。Pages 工作流程由使用者手動執行。Vite 採相對資產路徑與 hash 路由。
 
-七件作品的編輯頁均可預覽 HTML 郵件與收件者畫面。主站預設使用本機預覽。建置時提供 `VITE_GOOGLE_CLIENT_ID` 和 `VITE_PUBLIC_SITE_URL` 後，可在預覽中確認收件者，再授權 Gmail 寄送。主旨採用「Dearscape｜作品名」。[體驗生日賀卡](http://127.0.0.1:5173/#edit/4) · [郵件設定與驗證](docs/mail-integration.md)
+七件作品共用兩步驟書桌。先在卡面換圖、移動文字及調整字型，再填收件地址與郵件主旨。主旨預填「Dearscape｜作品名」，可以修改。建置時提供 `VITE_GOOGLE_CLIENT_ID` 和 `VITE_PUBLIC_SITE_URL` 後，可在信件步驟授權 Gmail，看過寄送預覽再確認寄出。未配置時可預覽完整卡面與個人化收件者畫面。[體驗生日賀卡](http://127.0.0.1:5173/#edit/4) · [郵件設定與驗證](docs/mail-integration.md)
 
 [3D 製作說明](tools/three-live/README.md) · [設計決策](docs/decisions/phase-0.2.md) · [歷史原型還原](archive/README.md)

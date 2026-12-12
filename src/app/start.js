@@ -10,7 +10,7 @@ import {
   fitEditor,
   presentation,
 } from "../features/correspondence/letter.js";
-import { reviewMail } from "../features/mail/review.js";
+import { mountDesk, mountFace } from "../features/correspondence/writing-desk.js";
 import { icon, logo } from "./markup.js";
 
 export function start(exhibitionGroups) {
@@ -297,7 +297,11 @@ export function start(exhibitionGroups) {
           : sheet(current, route === "edit", selectionOrigin.section
             ? `#index/${roomKeys[selectionOrigin.section - 1]}`
             : `#home/${selectionOrigin.home}`);
-      if (route === "edit") cleanup = fitEditor(app.querySelector(".workspace"));
+      if (route === "edit") {
+        const closeDesk = mountDesk(app.querySelector(".writing-desk"),current,draft(current));
+        const stopFit = fitEditor(app.querySelector(".workspace"));
+        cleanup = () => { closeDesk(); stopFit(); };
+      } else if (route === "mail") mountFace(app.querySelector(".card-face"),current,draft(current));
       scrollTo({ top: 0, behavior: "instant" });
       if (route === "view") live(current);
       if (previous) {
@@ -330,7 +334,7 @@ export function start(exhibitionGroups) {
     origin.style.viewTransitionName = "picked-art";
     const transition = document.startViewTransition(() => {
       render();
-      const dest = app.querySelector(".still img");
+      const dest = app.querySelector(".print-surface canvas");
       if (dest) dest.style.viewTransitionName = "picked-art";
     });
     pageTransition = transition;
@@ -342,7 +346,7 @@ export function start(exhibitionGroups) {
       if (pageTransition !== transition) return;
       pageTransition = null;
       app
-        .querySelector(".still img")
+        .querySelector(".print-surface canvas")
         ?.style.removeProperty("view-transition-name");
     });
   }
@@ -375,24 +379,6 @@ export function start(exhibitionGroups) {
         e.preventDefault();
         deck.set(1);
       }
-    }
-  });
-  app.addEventListener("input", (e) => {
-    if (e.target.form?.id !== "edit-form") return;
-    const k = e.target.name;
-    if (k === "showFooter") {
-      draft(current).showFooter = e.target.checked;
-      app.querySelector(".letter footer").hidden = !e.target.checked;
-      return;
-    }
-    draft(current)[k] = e.target.value;
-    const out = app.querySelector(`[data-out="${k}"]`);
-    if (out) out.textContent = e.target.value;
-  });
-  app.addEventListener("submit", (e) => {
-    if (e.target.id === "edit-form") {
-      e.preventDefault();
-      reviewMail(current, draft(current));
     }
   });
   window.addEventListener("keydown", (e) => {
