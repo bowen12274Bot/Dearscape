@@ -24,7 +24,9 @@ try {
   for (const id of [1,3,5]) {
     await page.goto(url + '#home/' + id);
     if (id === 1) await page.locator('.opening-enter:enabled').click({timeout:60000});
-    await page.waitForFunction(id => location.hash === '#home/' + id && document.querySelector('.stage canvas')?.style.opacity === '1', id);
+    await page.waitForFunction(id => location.hash === '#home/' + id &&
+      (id === 5 ? document.querySelector('.stage video')?.readyState >= 3 :
+        document.querySelector('.stage canvas')?.style.opacity === '1'), id);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({path:'test-results/pages/home-' + id + '.jpg'});
   }
@@ -47,7 +49,7 @@ try {
   assert.ok(requests.every(request => request.startsWith(url)));
   assert.ok(requests.every(request => !/three-live|fixtures|review|authoring/.test(request)));
   assert.deepEqual(errors, []);
-  console.log('PASS production subpath, three WebGL works, fonts/covers, mail editing and recipient deep link');
+  console.log('PASS production subpath, two WebGL works, coast film, fonts/covers, mail editing and recipient deep link');
 } finally {
   await browser?.close();
   await server.close();

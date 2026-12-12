@@ -2,14 +2,13 @@ const assert = require("node:assert/strict");
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright");
 const url = process.env.PREVIEW_URL || "http://127.0.0.1:5173/";
 
-// Compare the same part of the illustrated sky with and without the live layer.
-// Small flakes, texture filtering and the moving foreground should not affect framing.
+// Compare the decoded time-zero film frame and its responsive WebP underneath.
 async function checkFraming(page) {
   const options = { clip: { x: 0, y: 60, width: page.viewportSize().width, height: 190 } };
   const live = await page.screenshot(options);
   const poster = await page.screenshot({
     ...options,
-    style: ".stage canvas { visibility: hidden !important; }",
+    style: ".stage video { visibility: hidden !important; }",
   });
   const error = await page.evaluate(async (images) => {
     const pixels = await Promise.all(images.map(async (data) => {
@@ -17,11 +16,14 @@ async function checkFraming(page) {
       img.src = "data:image/png;base64," + data;
       await img.decode();
       const canvas = document.createElement("canvas");
-      canvas.width = img.width;
-      canvas.height = img.height;
+      // Compare composition at thumbnail scale. The video compositor and the
+      // WebP renderer use different chroma sampling and downscaling filters.
+      canvas.width = Math.round(img.width / 4);
+      canvas.height = Math.round(img.height / 4);
       const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0);
-      return ctx.getImageData(0, 0, img.width, img.height).data;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      return ctx.getImageData(0, 0, canvas.width, canvas.height).data;
     }));
     let difference = 0;
     for (let i = 0; i < pixels[0].length; i++)
@@ -42,9 +44,14 @@ async function run() {
     {
       await page.goto(url + "#home/5");
       await page.locator(".opening-enter:enabled").click();
-      await page.waitForFunction(() => document.querySelector(".stage canvas")?.style.opacity === "1");
       for (const width of [1180, 700, 390]) {
         await page.setViewportSize({ width, height: 760 });
+        await page.waitForFunction(() => {
+          const video = document.querySelector(".stage video");
+          return video?.readyState >= 3 && (video.videoWidth < video.videoHeight) === (innerWidth < innerHeight);
+        });
+        await page.locator(".stage video").evaluate(video => { video.pause(); video.currentTime = 0; });
+        await page.waitForFunction(() => !document.querySelector(".stage video").seeking);
         await page.waitForTimeout(450);
         await checkFraming(page);
       }
