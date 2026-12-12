@@ -44,9 +44,11 @@ export function editorMarkup(w,d,returnHash,style) {
         <button class="primary" type="submit">檢查寄送內容</button></div>
       </form></div>
     </section></div>
-    <dialog class="art-picker" aria-labelledby="choose-art"><h2 id="choose-art">更換卡面圖片</h2>
-      <div class="art-choices">${choices.map(([src,label])=>`<button type="button" data-art="${esc(src)}"><img src="${esc(src)}" alt="">${label}</button>`).join("")}</div>
-      <label>選擇自己的圖片<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif"></label>
-      <p role="status"></p><button type="button" data-close-picker>取消</button>
+    <dialog class="art-picker" aria-labelledby="choose-art">
+      <div class="art-heading"><p lang="en">${esc(w.en)}</p><h2 id="choose-art">選擇卡面</h2>
+        <button type="button" data-close-picker aria-label="取消換圖" autofocus><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="m3 3 10 10M13 3 3 13"/></svg></button></div>
+      <div class="art-choices">${choices.map(([src,label])=>`<button type="button" data-art="${esc(src)}"><img src="${esc(src)}" alt=""><span>${label}</span></button>`).join("")}</div>
+      <label class="art-upload">${icon("picture",17)} 選用自己的圖片<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif"></label>
+      <p role="status"></p>
     </dialog></main>`;
 }

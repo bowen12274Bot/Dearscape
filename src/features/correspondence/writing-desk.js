@@ -107,6 +107,9 @@ export function mountDesk(root, work, data) {
   face.picture.onclick = () => {
     select(null);
     picker.querySelector("[role=status]").textContent = "";
+    for (const option of picker.querySelectorAll("[data-art]")) {
+      option.setAttribute("aria-pressed", String(option.dataset.art === (data.image || work.art)));
+    }
     picker.showModal();
   };
   picker.onclose = () => { revision++; };
