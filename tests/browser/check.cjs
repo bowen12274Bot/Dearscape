@@ -276,23 +276,24 @@ async function run() {
     ok(
       "B5–7/F3 · directional wrap sampled across frames, rapid retarget, horizontal wheel isolated",
     );
-    await fig(103).hover();
-    await sleep(120);
-    const opacity = await active()
-      .locator(".atmosphere canvas")
-      .last()
-      .evaluate((el) => Number(getComputedStyle(el).opacity));
-    assert(opacity > 0 && opacity < 1);
+    await Promise.all([
+      p.waitForFunction(() => {
+        const el = document.querySelector('.room[data-side="here"]');
+        const opacity = Number(getComputedStyle(el.querySelector(".fog-wash canvas:last-child")).opacity);
+        return el.dataset.focus === "103" && opacity > 0 && opacity < 1;
+      }),
+      fig(103).hover(),
+    ]);
     await fig(105).hover();
     await state([103, 104, 105], 105, "hover");
     await active()
-      .locator(".atmosphere canvas")
+      .locator(".fog-wash canvas")
       .last()
       .evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
     assert.equal(await active().getAttribute("data-pigment"), "coast");
     assert.equal(
       await active()
-        .locator(".atmosphere canvas")
+        .locator(".fog-wash canvas")
         .last()
         .evaluate((el) => Number(getComputedStyle(el).opacity)),
       1,

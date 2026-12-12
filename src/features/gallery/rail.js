@@ -108,7 +108,7 @@ export class Gallery {
     if (focus !== this.focus) {
       this.focus = focus;
       const work = this.items.find((item) => item.id === focus);
-      this.fog.set(work.pigments);
+      this.fog.set(work);
       this.el.dataset.focus = focus;
       this.el.dataset.pigment = work.key;
     }

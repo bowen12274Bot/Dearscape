@@ -67,6 +67,30 @@ body.in-exhibition {
 .atmosphere canvas + canvas {
   opacity: 0;
 }
+.landscape,
+.fog-wash {
+  position: absolute;
+  inset: 0;
+}
+.landscape {
+  inset: -6px;
+  filter: saturate(0.68) blur(2px);
+}
+.landscape canvas {
+  object-fit: cover;
+}
+.fog-wash {
+  transition: opacity var(--fog-ms) ease-in-out;
+}
+.has-landscape .fog-wash {
+  opacity: 0.56;
+}
+.atmosphere::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, #171a2540, transparent 35%, transparent 62%, #171a254d);
+}
 .gallery-room header {
   position: absolute;
   left: 0;
@@ -284,6 +308,7 @@ body.in-exhibition {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .fog-wash,
   .exhibition .room,
   .art-object,
   .art-object::after {

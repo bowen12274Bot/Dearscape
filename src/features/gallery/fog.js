@@ -54,30 +54,31 @@ function paint(ctx, palette) {
   mist(ctx, 0.45, 0.05, 1.1, 0.35, shadow, 0.48);
   mist(ctx, 0.47, 1.06, 1.1, 0.38, shadow, 0.68);
 }
-export class Fog {
-  constructor(el) {
+// Keep the current on-screen blend when a pointer crosses several covers in one gesture.
+class Dissolve {
+  constructor(el, width, height) {
     this.base = el.appendChild(document.createElement("canvas"));
     this.front = el.appendChild(document.createElement("canvas"));
     for (const c of [this.base, this.front]) {
-      c.width = WIDTH;
-      c.height = HEIGHT;
+      c.width = width;
+      c.height = height;
     }
   }
-  set(colors) {
+  set(draw) {
     const base = this.base.getContext("2d"),
       front = this.front.getContext("2d");
     if (!this.ready) {
-      paint(base, colors);
+      draw(base);
       this.ready = true;
       return;
     }
-    // Bake the exact currently visible blend at miniature resolution before retargeting.
+    // Preserve the visible mix before replacing the incoming layer.
     const alpha = Number(getComputedStyle(this.front).opacity);
     this.fade?.cancel();
     base.globalAlpha = alpha;
     base.drawImage(this.front, 0, 0);
     base.globalAlpha = 1;
-    paint(front, colors);
+    draw(front);
     this.front.style.opacity = "1";
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       this.fade = this.front.animate([{ opacity: 0 }, { opacity: 1 }], {
@@ -88,5 +89,56 @@ export class Fog {
   }
   destroy() {
     this.fade?.cancel();
+  }
+}
+
+export class Fog {
+  constructor(el) {
+    this.el = el;
+    this.landscape = new Dissolve(el.querySelector(".landscape"), 960, 540);
+    this.wash = new Dissolve(el.querySelector(".fog-wash"), WIDTH, HEIGHT);
+  }
+  set(work) {
+    this.work = work;
+    this.wash.set(ctx => paint(ctx, work.pigments));
+    if (this.active) this.loadLandscape();
+  }
+  setActive(active) {
+    this.active = active;
+    if (active) this.loadLandscape();
+    else this.pending = null;
+  }
+  async loadLandscape() {
+    const { art } = this.work;
+    this.pending = null;
+    if (art === this.displayed) return;
+    const image = new Image();
+    this.pending = image;
+    image.src = art;
+    try {
+      await image.decode();
+    } catch {
+      if (this.pending === image) {
+        this.pending = null;
+        this.displayed = null;
+        this.el.classList.remove("has-landscape");
+      }
+      return;
+    }
+    if (this.pending !== image) return;
+    this.pending = null;
+    this.landscape.set(ctx => {
+      const { width, height } = ctx.canvas;
+      const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+      const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
+      ctx.drawImage(image, (width - w) / 2, (height - h) / 2, w, h);
+    });
+    this.displayed = art;
+    this.el.classList.add("has-landscape");
+  }
+  destroy() {
+    this.pending = null;
+    this.landscape.destroy();
+    this.wash.destroy();
   }
 }

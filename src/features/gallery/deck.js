@@ -5,7 +5,7 @@ const chevron = (d) =>
   `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="${d < 0 ? "m15 5-7 7 7 7" : "m9 5 7 7-7 7"}"/></svg>`;
 function roomMarkup(group, i, logo) {
   return `<section class="room gallery-room" data-room="${i + 1}" aria-labelledby="room-title-${i}" inert>
-  <div class="atmosphere" aria-hidden="true"></div>
+  <div class="atmosphere" aria-hidden="true"><div class="landscape"></div><div class="fog-wash"></div></div>
   <header>${logo()}</header>
   <div class="gallery-hall"><div class="room-name"><h2 id="room-title-${i}">${group.label}</h2><i lang="en">${group.en}</i></div>
   <div class="hanging"><button class="rail-arrow" data-shift="-1" aria-label="長廊向左">${chevron(-1)}</button>
@@ -107,9 +107,11 @@ export class Exhibition {
   }
   show(index, initial = false) {
     this.releaseCover();
+    this.rail?.fog.setActive(false);
     this.rails[this.section - 1]?.stop();
     const previous = this.section;
     this.section = index;
+    this.rail?.fog.setActive(true);
     this.root.dataset.active = index;
     this.rooms.forEach((room, i) => {
       room.inert = i !== index;
