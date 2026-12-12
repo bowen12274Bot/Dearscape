@@ -12,6 +12,7 @@ python -m http.server 4178 --bind 127.0.0.1 --directory ../Dearscape-history
 | docs/briefs/phase-0-v2/ | 需求、否決案例與圖片索引。先讀 decision register，再對照 references |
 | docs/decisions/phase-0.2.md | 長廊與霧色探索。固定聚焦、眼睛入口已被中央／Hover 聚焦及直達編輯取代 |
 | docs/reviews/phase-0/、phase-0.2/ | 歷史畫面、互動驗收與展示。保留同層素材與引用 |
+| docs/reviews/PHASE-0.2.md、TESTING.md、phase-0-notes.md | 搭配上一列的原始歷史驗收報告，記錄早期固定聚焦、播放控制及舊快捷鍵行為 |
 | docs/reviews/writing-desk/ | 在上列伺服器開啟 /docs/reviews/writing-desk/。同一 checkout 的 works/coast/assets/ 提供相對路徑的 poster.webp 及 first-frame-wide.webp |
 | archive/before-phase-0.2.zip | 更早原型封存，解壓後從 phase-0/index.html 進入 |
 | phase-0.2-baseline 舊 tag | 完整原型與字型試映。原型在 prototypes/phase-0/ |
