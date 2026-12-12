@@ -43,12 +43,20 @@ export function fitEditor(workspace) {
   for (const box of [workspace, ...columns]) observer.observe(box);
   return () => observer.disconnect();
 }
+function stationeryStyle(work) {
+  if (!work.stationery) return "";
+  const colors = Object.entries(work.stationery).map(([role, color]) => {
+    const property = role.replace(/[A-Z]/g, letter => "-" + letter.toLowerCase());
+    return `--editor-${property}:${color}`;
+  });
+  return `data-stationery="${work.key}" style="${colors.join(";")}"`;
+}
 function sheet(w, editing) {
   const data = draft(w);
   const navigation = header("風景目錄");
   const preview = `<div class="paper-wrap">${stationary(w, data)}${editing ? "" : `<div class="mail-links"><a href="${esc(recipientUrl(w, data))}">${icon("play", 15)} 欣賞動態賀卡</a><a href="#home">前往 Dearscape ${icon("open", 13)}</a></div>`}</div>`;
   if (editing) {
-    return `<div class="desk editing-desk"><div class="workspace">${preview}
+    return `<div class="desk editing-desk" ${stationeryStyle(w)}><div class="workspace">${preview}
       <section class="notes"><p class="english" lang="en">${esc(w.en)}</p><h1>${esc(w.title)}</h1>
         <form id="edit-form">
           ${field("to", "收件人稱呼", data.to, 'maxlength="40" required')}
@@ -60,13 +68,13 @@ function sheet(w, editing) {
         </form>
       </section></div></div>`;
   }
-  return `<div class="desk">${navigation}<div class="workspace">${preview}<section class="notes">${mark(w)}<p class="english">The correspondence</p><h1>靜態郵件範例</h1><p class="prose">收件人打開郵件時，會先看到這張靜態賀卡，也能循連結走進動態風景。</p><a class="primary" href="#edit/${w.id}">選用這張賀卡 ${icon("right", 16)}</a><a class="quiet" href="#index">回目錄挑選</a></section></div></div>`;
+  return `<div class="desk" ${stationeryStyle(w)}>${navigation}<div class="workspace">${preview}<section class="notes">${mark(w)}<p class="english">The correspondence</p><h1>靜態郵件範例</h1><p class="prose">收件人打開郵件時，會先看到這張靜態賀卡，也能循連結走進動態風景。</p><a class="primary" href="#edit/${w.id}">選用這張賀卡 ${icon("right", 16)}</a><a class="quiet" href="#index">回目錄挑選</a></section></div></div>`;
 }
 function confirmDialog(app, current) {
   const data = draft(current);
   const dlg = document.createElement("dialog");
   dlg.innerHTML = `<p class="english">Delivery preview</p><h2>確認模擬寄送</h2><p>收件人　${esc(data.to)}<br>${esc(data.email)}</p><p>此原型只預演收件流程，不會寄出郵件。</p><button class="primary" data-act="confirm">確認模擬並欣賞 ${icon("right", 16)}</button><button class="quiet" data-act="cancel">返回修改</button>`;
-  app.append(dlg);
+  (app.querySelector(".editing-desk[data-stationery]") ?? app).append(dlg);
   dlg.addEventListener("close", () => dlg.remove(), { once: true });
   dlg.showModal();
 }

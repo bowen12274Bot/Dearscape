@@ -467,8 +467,8 @@ dialog h2 {
   --editor-ink: #583443;
   --editor-button: #704753;
   --accent: var(--editor-button);
-  background: #eee2db;
-  color: var(--editor-ink);
+  background: var(--editor-desk, #eee2db);
+  color: var(--editor-desk-ink, var(--editor-ink));
   padding: clamp(18px, 2vw, 32px);
 }
 .editing-desk .workspace {
@@ -521,8 +521,126 @@ dialog h2 {
 .editing-desk .editor-actions > * { margin: 0; }
 .editing-desk .primary {
   background: var(--editor-button);
-  color: var(--editor-paper);
+  color: var(--editor-button-ink, var(--editor-paper));
   font-size: 16px;
+}
+/* Paper, writing surfaces and controls each have their own pigment. */
+.desk[data-stationery] .letter {
+  color: var(--editor-ink);
+  background: var(--editor-paper);
+  box-shadow: 0 3px 7px #11182112, 0 16px 38px -12px #10141c52;
+}
+.desk[data-stationery] .still {
+  aspect-ratio: 1672 / 941;
+}
+.desk[data-stationery] .letter footer {
+  color: color-mix(in srgb, var(--editor-ink) 78%, var(--editor-paper));
+  border-color: color-mix(in srgb, var(--editor-rule) 50%, transparent);
+}
+.editing-desk[data-stationery] {
+  --accent: var(--editor-caption);
+  --editor-label: color-mix(in srgb, var(--editor-desk-ink) 85%, var(--editor-desk));
+  --editor-secondary: color-mix(in srgb, var(--editor-desk-ink) 77%, var(--editor-desk));
+}
+.editing-desk[data-stationery] .notes .english {
+  color: var(--editor-caption);
+  font-size: 19px;
+}
+.editing-desk[data-stationery] .notes h1 {
+  color: var(--editor-desk-ink);
+  font-family: var(--serif);
+  margin: 8px 0 16px;
+}
+.editing-desk[data-stationery] #edit-form {
+  border-top: 1px solid color-mix(in srgb, var(--editor-caption) 30%, transparent);
+  padding-top: 16px;
+}
+.editing-desk[data-stationery] .notes label {
+  color: var(--editor-label);
+  font: 14px/1.5 var(--sans);
+}
+.editing-desk[data-stationery] :is(input:not([type="checkbox"]), textarea) {
+  color: var(--editor-field-ink);
+  background: var(--editor-field);
+  border: 1px solid color-mix(in srgb, var(--editor-field-ink) 22%, var(--editor-field));
+  border-bottom-color: color-mix(in srgb, var(--editor-field-ink) 54%, var(--editor-field));
+  border-radius: 2px;
+  font: 17px/1.55 var(--serif);
+}
+.editing-desk[data-stationery] input::placeholder {
+  opacity: 1;
+  color: color-mix(in srgb, var(--editor-field-ink) 78%, var(--editor-field));
+}
+.editing-desk[data-stationery] :is(.quiet, .toplink, .notes .footer-option) {
+  font: 13px/1.55 var(--sans);
+  color: var(--editor-secondary);
+}
+.editing-desk[data-stationery] .primary {
+  font: 16px/1.4 var(--serif);
+  border: 1px solid color-mix(in srgb, var(--editor-button) 60%, var(--editor-desk-ink));
+}
+.editing-desk[data-stationery] .primary:hover {
+  background: color-mix(in srgb, var(--editor-button) 94%, var(--editor-button-ink));
+}
+.editing-desk[data-stationery] .quiet:hover {
+  color: var(--editor-desk-ink);
+}
+.editing-desk[data-stationery] dialog {
+  background: var(--editor-paper);
+  color: var(--editor-ink);
+  border-color: var(--editor-rule);
+}
+.editing-desk[data-stationery] dialog :is(.english, .quiet) {
+  color: var(--editor-ink);
+}
+.editing-desk[data-stationery] dialog :focus-visible {
+  outline-color: var(--editor-ink);
+}
+
+/* Snow-lit air at the top of the print; a warm, narrow photographic margin. */
+.editing-desk[data-stationery="winter"] {
+  background-image: radial-gradient(ellipse at 17% 8%, #a29aa129, transparent 58%),
+    linear-gradient(132deg, #515966, var(--editor-desk) 52%, #343c4b);
+}
+.desk[data-stationery="winter"] .letter { padding: 5px 5px 0; }
+
+/* A trace of reflected light settles below the image on the harbour side. */
+.editing-desk[data-stationery="fireworks"] {
+  background-image: radial-gradient(ellipse at 21% 65%, #81637138, transparent 54%),
+    linear-gradient(155deg, #4e4156, var(--editor-desk) 62%, #252635);
+}
+.desk[data-stationery="fireworks"] .still {
+  border-bottom: 2px solid var(--editor-rule);
+}
+
+/* The warm aisle recedes from lamplight into the timber and wet paving. */
+.editing-desk[data-stationery="lantern"] {
+  background-image: radial-gradient(ellipse at 10% 26%, #ad7c4b26, transparent 52%),
+    linear-gradient(118deg, #60443c, var(--editor-desk) 61%, #342a2c);
+}
+.desk[data-stationery="lantern"] .letter .from { color: #765047; }
+
+/* Sea mist is a flat, luminous ground. The water supplies its own highlights. */
+.desk[data-stationery="coast"] .letter {
+  box-shadow: 0 2px 5px #344c4e0b, 0 14px 32px -12px #344c4e40;
+}
+
+/* Distant blue haze frames a darker paper, warm only at the signature. */
+.editing-desk[data-stationery="camp"] {
+  background-image: radial-gradient(ellipse at 24% 4%, #556c842e, transparent 58%),
+    linear-gradient(161deg, #283949, var(--editor-desk) 65%, #101c27);
+}
+.desk[data-stationery="camp"] .letter .from { color: #e1c8ac; }
+
+/* Pale bookcloth and the two offset leaves of an album mount. */
+.editing-desk[data-stationery="case"] {
+  background-image: repeating-linear-gradient(0deg, #625d4407 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, #fffae816 0 1px, transparent 1px 3px);
+}
+.desk[data-stationery="case"] .letter {
+  margin: 0 3px 3px 0;
+  padding: 9px 9px 0;
+  box-shadow: 1px 2px #baaf96, 3px 4px #eee5d0, 0 13px 29px -10px #4c443650;
 }
 @media (min-width: 751px) {
   .editing-desk {
