@@ -146,7 +146,7 @@ async function run() {
     await p.keyboard.press("Enter");
     await p.locator(".letter").waitFor();
     assert.match(p.url(), /#edit\/3$/);
-    await p.locator(".editor-actions .quiet").click();
+    await p.locator("#edit-form .quiet").click();
     await room(1);
     await state([1, 2, 3], 2);
     for (const [id, target] of [[1, ".art-object"], [2, ".art-caption"]]) {
@@ -383,7 +383,7 @@ async function run() {
         await fig(106).click();
         await p.locator(".letter").waitFor();
         assert.match(p.url(), /#edit\/106$/);
-        assert.match(await p.locator(".still img").getAttribute("alt"), /測試 06/);
+        assert.match(await p.locator(".card-face").getAttribute("aria-label"), /測試 06/);
       }
     }
     ok(
