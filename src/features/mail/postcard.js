@@ -1,5 +1,5 @@
 import { esc } from "../../app/markup.js";
-import { recipientUrl } from "../correspondence/letter.js";
+import { recipientUrl } from "../correspondence/recipient-link.js";
 
 export function postcardMail(work) {
   const { paper = "#fff7ed", ink = "#583443", desk = "#eee2da" } = work.stationery || {};

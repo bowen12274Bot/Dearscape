@@ -1,11 +1,11 @@
 import { featured as works } from "../../works/catalog.js";
 import { Exhibition, deckMarkup } from "../features/gallery/deck.js";
-import { roomKeys } from "../features/gallery/config.js";
+import { createRouter, parseHash } from "./router.js";
+import { draft } from "../features/correspondence/drafts.js";
 import { createReelDissolve, hero, prepareFirstFrame, updateHero } from "../features/home/hero.js";
 import { entrance, preferredMode, saveMode } from "../features/home/entrance.js";
 import { FilmSlot } from "../features/home/film-slot.js";
 import {
-  draft,
   sheet,
   fitEditor,
   presentation,
@@ -14,19 +14,13 @@ import { mountDesk, mountFace } from "../features/correspondence/writing-desk.js
 import { icon, logo } from "./markup.js";
 
 export function start(exhibitionGroups) {
-  const allWorks = new Map(
-    [...works, ...exhibitionGroups.flatMap((g) => g.items)].map((w) => [
-      w.id,
-      w,
-    ]),
-  );
+  const router = createRouter(works, exhibitionGroups, history);
   const memory = exhibitionGroups.map(() => ({ start: 0 }));
-  let deck = null, selectionOrigin = null,
-    lastRoom = 1;
+  let deck = null;
 
   const app = document.querySelector("#app");
   const dissolve = createReelDissolve();
-  const byId = (id) => allWorks.get(id) || works[0];
+  const { byId } = router;
   let selected = 1,
     route = "",
     current,
@@ -203,11 +197,7 @@ export function start(exhibitionGroups) {
     heroVisible = index === 0;
     route = heroVisible ? "home" : "index";
     if (heroVisible) watch(current);
-    else lastRoom = index;
-    const hash = heroVisible
-      ? "#home/" + selected
-      : "#index/" + roomKeys[index - 1];
-    if (location.hash !== hash) history.replaceState(history.state, "", hash);
+    router.showSection(index, selected);
     document.title =
       "Dearscape｜" +
       (heroVisible ? current.title : exhibitionGroups[index - 1].label);
@@ -234,17 +224,10 @@ export function start(exhibitionGroups) {
     if (at >= 0) change(at - works.findIndex((w) => w.id === selected));
   }
   function render() {
-    const [path, query = ""] = location.hash.slice(1).split("?");
-    const [name, id] = path.split("/");
-    const next = ["index", "mail", "edit", "view"].includes(name)
-      ? name
-      : "home";
+    const { name: next, id, query } = parseHash(location.hash);
     const previous = route;
     if (next === "home" || next === "index") {
-      const section =
-        next === "home"
-          ? 0
-          : roomKeys.indexOf(id) + 1 || (previous === "home" ? 1 : lastRoom);
+      const section = router.sectionFor(next, id, previous);
       if (deck) {
         deck.set(section);
         if (!section && id && works.some((w) => w.id === Number(id)))
@@ -256,10 +239,9 @@ export function start(exhibitionGroups) {
       if (next === "home" && works.some((w) => w.id === Number(id)))
         selected = Number(id);
       heroVisible = section === 0;
-      const returnWork = section && selectionOrigin?.section === section ? current?.id : null;
-      if (returnWork)
-        memory[section - 1].start = selectionOrigin.start;
-      selectionOrigin = null;
+      const origin = router.takeReturn(section);
+      const returnWork = origin ? current?.id : null;
+      if (origin) memory[section - 1].start = origin.start;
       current = byId(selected);
       theme(current);
       document.body.classList.add("in-exhibition");
@@ -280,12 +262,9 @@ export function start(exhibitionGroups) {
       showSection(section);
       if (returnWork) deck.rail.showWork(returnWork);
     } else {
-      if (next === "mail" || next === "edit") {
-        selectionOrigin = history.state?.selectionOrigin ?? (deck
-          ? { section: deck.section, start: deck.rail?.memory.start ?? 0, home: selected }
-          : selectionOrigin ?? { section: 0, home: byId(Number(id)).id });
-        history.replaceState({ ...history.state, selectionOrigin }, "");
-      }
+      const returnHash = next === "view" ? null : router.remember(deck && {
+        section: deck.section, start: deck.rail?.memory.start ?? 0, home: selected,
+      }, id);
       if (deck) {
         deck.destroy();
         deck = null;
@@ -300,9 +279,7 @@ export function start(exhibitionGroups) {
       app.innerHTML =
         route === "view"
           ? presentation(current, new URLSearchParams(query))
-          : sheet(current, route === "edit", selectionOrigin.section
-            ? `#index/${roomKeys[selectionOrigin.section - 1]}`
-            : `#home/${selectionOrigin.home}`);
+          : sheet(current, route === "edit", returnHash);
       if (route === "edit") {
         const closeDesk = mountDesk(app.querySelector(".writing-desk"),current,draft(current));
         const stopFit = fitEditor(app.querySelector(".workspace"));
