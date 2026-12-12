@@ -58,7 +58,7 @@ function sheet(w, editing) {
           <label class="footer-option"><input type="checkbox" name="showFooter" ${data.showFooter ? "checked" : ""}>顯示底部落款（Dearscape 與作品編號）</label>
           <div class="editor-actions"><button class="primary" type="submit">預覽模擬寄送 ${icon("right", 16)}</button><a class="quiet" href="#mail/${w.id}">返回賀卡範例</a></div>
         </form>
-      </section></div>${navigation}</div>`;
+      </section></div></div>`;
   }
   return `<div class="desk">${navigation}<div class="workspace">${preview}<section class="notes">${mark(w)}<p class="english">The correspondence</p><h1>靜態郵件範例</h1><p class="prose">收件人打開郵件時，會先看到這張靜態賀卡，也能循連結走進動態風景。</p><a class="primary" href="#edit/${w.id}">選用這張賀卡 ${icon("right", 16)}</a><a class="quiet" href="#index">回目錄挑選</a></section></div></div>`;
 }

@@ -524,32 +524,22 @@ dialog h2 {
   color: var(--editor-paper);
   font-size: 16px;
 }
-.editing-desk header {
-  max-width: 1125px;
-  margin: 32px auto 0;
-  padding: 0;
-  border: none;
-}
-.editing-desk header .brand { font-size: 24px; }
 @media (min-width: 751px) {
   .editing-desk {
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
     justify-items: center;
     height: 100dvh;
     min-height: 0;
     overflow: clip;
     padding-block: clamp(8px, 2dvh, 24px);
-    row-gap: clamp(6px, 1.5dvh, 18px);
-  }
-  .editing-desk .workspace,
-  .editing-desk header {
-    width: 100%;
-    margin: 0;
   }
   .editing-desk .workspace {
+    width: 100%;
+    margin: 0;
     min-height: 0;
-    grid-template-rows: minmax(0, 1fr);
+    grid-template-rows: max-content;
+    align-content: safe center;
   }
   .editing-desk .workspace > * {
     scale: var(--editor-scale, 1);
