@@ -1,0 +1,154 @@
+@keyframes arrive {
+  from {
+    opacity: 0.1;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes develop {
+  from {
+    opacity: 0.5;
+    transform: scale(1.025);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 750px) {
+  header {
+    padding: 18px 5%;
+  }
+  .brand {
+    font-size: 30px;
+  }
+  .crest {
+    width: 24px;
+    height: 24px;
+  }
+  .toplink {
+    font-size: 12px;
+  }
+  .stage,
+  .old-frame {
+    background-position: 59% center;
+  }
+  :is(.stage, .old-frame)[data-landscape="coast"] {
+    background-position: 60% center;
+  }
+  .caption {
+    left: 7%;
+    bottom: 105px;
+    max-width: 87vw;
+  }
+  .caption h1 {
+    font-size: clamp(46px, 9vw, 65px);
+  }
+  .english {
+    font-size: 28px;
+  }
+  .arrow {
+    width: 44px;
+    height: 44px;
+    top: 39%;
+  }
+  .prev {
+    left: 4%;
+  }
+  .next {
+    right: 4%;
+  }
+  .veil {
+    background: linear-gradient(
+      180deg,
+      #0b10288f,
+      transparent 19%,
+      transparent 38%,
+      #0b142bc4 85%
+    );
+  }
+  .day .veil {
+    background: linear-gradient(
+      180deg,
+      #d6f6f6bf,
+      transparent 20%,
+      transparent 40%,
+      #d8f3e0eb 86%
+    );
+  }
+  .workspace {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 27px;
+    padding: 30px 5%;
+  }
+  .notes .english {
+    margin-top: 9px;
+  }
+  .notes .primary {
+    min-height: 46px;
+  }
+  .mail-links {
+    gap: 10px;
+  }
+  .letter footer small {
+    font-size: 12px;
+  }
+  .writing p {
+    font-size: 21px;
+  }
+  .recipient .caption {
+    max-width: 86vw;
+    margin-left: 7%;
+  }
+  .notes input,
+  .notes textarea {
+    font-size: 16px;
+  }
+}
+@media (max-height: 550px) and (min-width: 751px) {
+  .hero {
+    min-height: 480px;
+  }
+  .caption h1 {
+    font-size: 52px;
+  }
+  .caption {
+    bottom: 76px;
+  }
+  .enter {
+    margin-top: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+h1[tabindex="-1"]:focus {
+  outline: none;
+}
+.recipient .caption h1 {
+  text-wrap: balance;
+}
+@media (min-width: 751px) {
+  .recipient .caption {
+    max-width: min(850px, 84vw);
+  }
+}
+@font-face {
+  font-family: "Dearscape Inscription Study B1.1";
+  src: url("../assets/fonts/B1-upright.woff") format("woff");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}

@@ -1,0 +1,102 @@
+.hero:not(.recipient) .caption h1 {
+  font-family: "Dearscape Inscription Study B1.1", var(--serif);
+  font-size: clamp(56px, 6.5vw, 108px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0.018em;
+  margin: 12px 0 7px;
+}
+.hero:not(.recipient) > .stage:is([data-landscape="candle"], [data-landscape="coast"], [data-landscape="case"]) ~ .caption h1 {
+  font-size: clamp(34px, min(3.45vw, 8.4svh), 60px);
+}
+.scene-dock {
+  --dot-target: clamp(26px, 8.3vw, 34px);
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: env(safe-area-inset-bottom, 0px);
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  padding: 6px 18px 0;
+}
+.scene-dots {
+  display: flex;
+  align-items: center;
+}
+.scene-dot,
+.descend {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+.scene-dot {
+  width: var(--dot-target);
+}
+.scene-dot span {
+  width: 7px;
+  height: 7px;
+  border: 1px solid #fff8ea;
+  background: #15203666;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #1019278c;
+  transition:
+    transform 0.18s,
+    background 0.18s;
+}
+.scene-dot[aria-current="true"] span {
+  background: #fff8ea;
+  transform: scale(1.4);
+}
+.day .scene-dot span {
+  border-color: #194947;
+  background: #eaf6df94;
+  box-shadow: 0 1px 3px #fff8;
+}
+.day .scene-dot[aria-current="true"] span {
+  background: #194947;
+}
+.descend {
+  width: 44px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.18s ease,
+    transform 0.24s ease;
+  transform: translateY(-7px);
+  text-shadow: 0 1px 4px #0007;
+}
+.scene-dock:has(:focus-visible:not([data-pointer-focus])) .descend,
+.scene-dock.touch-open .descend {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+@media (hover: hover) {
+  .scene-dock:hover .descend {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .scene-dot:hover span {
+    transform: scale(1.45);
+  }
+}
+@media (max-width: 750px) {
+  .hero:not(.recipient) .caption h1 {
+    font-size: clamp(45px, 10.6vw, 66px);
+  }
+}
+@media (max-height: 550px) {
+  .scene-dock {
+    padding-top: 0;
+  }
+  .scene-dock .descend {
+    height: 36px;
+  }
+  .hero:not(.recipient) .caption h1 {
+    font-size: clamp(40px, 6.2vw, 55px);
+  }
+}

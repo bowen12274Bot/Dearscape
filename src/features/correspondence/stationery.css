@@ -1,0 +1,390 @@
+.desk {
+  min-height: 100svh;
+  background:
+    radial-gradient(
+      ellipse at 24% 12%,
+      color-mix(in srgb, var(--ink) 61%, var(--accent)),
+      transparent 57%
+    ),
+    var(--ink);
+  padding-bottom: 54px;
+}
+.desk header {
+  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+.workspace {
+  max-width: 1440px;
+  margin: auto;
+  padding: clamp(45px, 7vw, 110px) 6vw 25px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(260px, 0.8fr);
+  gap: clamp(40px, 6vw, 95px);
+  align-items: center;
+}
+.paper-wrap {
+  min-width: 0;
+  animation: develop 0.55s ease-out both;
+}
+.letter {
+  background: color-mix(in srgb, var(--ink) 4%, #fff8ef);
+  color: var(--ink);
+  box-shadow: 0 20px 55px #0d142344;
+  overflow: hidden;
+}
+.day .letter {
+  color: var(--text);
+}
+.still {
+  position: relative;
+  aspect-ratio: 1.6;
+  isolation: isolate;
+  color: #fff9ed;
+  background: var(--ink);
+}
+.still img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.writing {
+  text-align: left;
+  padding: clamp(19px, 2.7vw, 40px) 6%;
+  font-family: var(--serif);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.writing .to {
+  font-size: 20px;
+}
+.writing p {
+  margin: 15px 0;
+  font-size: clamp(20px, 1.9vw, 32px);
+  line-height: 1.65;
+}
+.from {
+  display: block;
+  text-align: right;
+}
+.letter footer {
+  border-top: 1px solid #736f7755;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 6%;
+  padding: 10px 0 14px;
+}
+.letter footer span {
+  font: italic 20px var(--latin);
+  letter-spacing: -0.07em;
+}
+.letter footer small {
+  font: italic 13px var(--latin);
+}
+.letter footer[hidden] {
+  display: none;
+}
+.notes .footer-option {
+  display: flex;
+  gap: .6em;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.notes .footer-option input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+.mail-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+.notes {
+  animation: arrive 0.38s ease-out both;
+}
+.notes .english {
+  font-size: 24px;
+  margin-top: 21px;
+}
+.notes h1,
+dialog h2 {
+  font-size: clamp(32px, 3.5vw, 52px);
+  line-height: 1.3;
+  margin: 1px 0 14px;
+}
+.prose {
+  font-size: 15px;
+  line-height: 1.9;
+  margin: 0 0 24px;
+}
+.primary {
+  background: var(--accent);
+  color: var(--ink);
+  border-radius: 2px;
+  font-weight: 600;
+}
+.quiet {
+  display: block;
+  width: max-content;
+  margin-top: 14px;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.notes label {
+  display: block;
+  margin: 0 0 13px;
+  font-size: 13px;
+}
+.notes input,
+.notes textarea {
+  display: block;
+  margin-top: 3px;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+  border-radius: 0;
+  padding: 8px 10px;
+}
+.notes input::placeholder {
+  color: inherit;
+  opacity: 0.65;
+}
+.notes textarea {
+  resize: vertical;
+  min-height: 72px;
+}
+.notes form .primary {
+  margin-top: 6px;
+}
+/* The candle editor's paper, ink and equal-width composition. */
+.editing-desk {
+  --editor-paper: #fff7ed;
+  --editor-ink: #583443;
+  --editor-button: #704753;
+  --accent: var(--editor-button);
+  background: var(--editor-desk, #eee2db);
+  color: var(--editor-desk-ink, var(--editor-ink));
+  padding: clamp(18px, 2vw, 32px);
+}
+.editing-desk .workspace {
+  display: grid;
+  max-width: 1125px;
+  padding: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(24px, 3.7vw, 45px);
+}
+.editing-desk .letter {
+  background: var(--editor-paper);
+  box-shadow: 0 12px 32px #64364922;
+}
+.editing-desk .notes {
+  font-family: Georgia, "Microsoft JhengHei", serif;
+}
+.editing-desk .english {
+  color: inherit;
+  font-size: 21px;
+  letter-spacing: normal;
+  margin: 4px 0 0;
+}
+.editing-desk h1 {
+  font: inherit;
+  font-size: clamp(28px, 2.7vw, 36px);
+  line-height: 1.3;
+  margin: 16px 0 20px;
+}
+.editing-desk label {
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+.editing-desk input:not([type="checkbox"]),
+.editing-desk textarea {
+  font: inherit;
+  color: var(--editor-ink);
+  background: var(--editor-paper);
+  border: 1px solid #c4a7ab;
+  padding: 9px 12px;
+  margin-top: 5px;
+}
+.editing-desk .footer-option { margin: 0 0 10px; }
+.editor-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.editing-desk .editor-actions > * { margin: 0; }
+.editing-desk .primary {
+  background: var(--editor-button);
+  color: var(--editor-button-ink, var(--editor-paper));
+  font-size: 16px;
+}
+/* Paper, writing surfaces and controls each have their own pigment. */
+.desk[data-stationery] .letter {
+  color: var(--editor-ink);
+  background: var(--editor-paper);
+  box-shadow: 0 3px 7px #11182112, 0 16px 38px -12px #10141c52;
+}
+.desk[data-stationery] .still {
+  aspect-ratio: 1672 / 941;
+}
+.desk[data-stationery] .letter footer {
+  color: color-mix(in srgb, var(--editor-ink) 78%, var(--editor-paper));
+  border-color: color-mix(in srgb, var(--editor-rule) 50%, transparent);
+}
+.editing-desk[data-stationery] {
+  --accent: var(--editor-caption);
+  --editor-label: color-mix(in srgb, var(--editor-desk-ink) 85%, var(--editor-desk));
+  --editor-secondary: color-mix(in srgb, var(--editor-desk-ink) 77%, var(--editor-desk));
+}
+.editing-desk[data-stationery] .notes .english {
+  color: var(--editor-caption);
+  font-size: 19px;
+}
+.editing-desk[data-stationery] .notes h1 {
+  color: var(--editor-desk-ink);
+  font-family: var(--serif);
+  margin: 8px 0 16px;
+}
+.editing-desk[data-stationery] #edit-form {
+  border-top: 1px solid color-mix(in srgb, var(--editor-caption) 30%, transparent);
+  padding-top: 16px;
+}
+.editing-desk[data-stationery] .notes label {
+  color: var(--editor-label);
+  font: 14px/1.5 var(--sans);
+}
+.editing-desk[data-stationery] :is(input:not([type="checkbox"]), textarea) {
+  color: var(--editor-field-ink);
+  background: var(--editor-field);
+  border: 1px solid color-mix(in srgb, var(--editor-field-ink) 22%, var(--editor-field));
+  border-bottom-color: color-mix(in srgb, var(--editor-field-ink) 54%, var(--editor-field));
+  border-radius: 2px;
+  font: 17px/1.55 var(--serif);
+}
+.editing-desk[data-stationery] input::placeholder {
+  opacity: 1;
+  color: color-mix(in srgb, var(--editor-field-ink) 78%, var(--editor-field));
+}
+.editing-desk[data-stationery] :is(.quiet, .toplink, .notes .footer-option) {
+  font: 13px/1.55 var(--sans);
+  color: var(--editor-secondary);
+}
+.editing-desk[data-stationery] .primary {
+  font: 16px/1.4 var(--serif);
+  border: 1px solid color-mix(in srgb, var(--editor-button) 60%, var(--editor-desk-ink));
+}
+.editing-desk[data-stationery] .primary:hover {
+  background: color-mix(in srgb, var(--editor-button) 94%, var(--editor-button-ink));
+}
+.editing-desk[data-stationery] .quiet:hover {
+  color: var(--editor-desk-ink);
+}
+.editing-desk[data-stationery] dialog {
+  background: var(--editor-paper);
+  color: var(--editor-ink);
+  border-color: var(--editor-rule);
+}
+.editing-desk[data-stationery] dialog :is(.english, .quiet) {
+  color: var(--editor-ink);
+}
+.editing-desk[data-stationery] dialog :focus-visible {
+  outline-color: var(--editor-ink);
+}
+
+/* Snow-lit air at the top of the print; a warm, narrow photographic margin. */
+.editing-desk[data-stationery="winter"] {
+  background-image: radial-gradient(ellipse at 17% 8%, #a29aa129, transparent 58%),
+    linear-gradient(132deg, #515966, var(--editor-desk) 52%, #343c4b);
+}
+.desk[data-stationery="winter"] .letter { padding: 5px 5px 0; }
+
+/* A trace of reflected light settles below the image on the harbour side. */
+.editing-desk[data-stationery="fireworks"] {
+  background-image: radial-gradient(ellipse at 21% 65%, #81637138, transparent 54%),
+    linear-gradient(155deg, #4e4156, var(--editor-desk) 62%, #252635);
+}
+.desk[data-stationery="fireworks"] .still {
+  border-bottom: 2px solid var(--editor-rule);
+}
+
+/* The warm aisle recedes from lamplight into the timber and wet paving. */
+.editing-desk[data-stationery="lantern"] {
+  background-image: radial-gradient(ellipse at 10% 26%, #ad7c4b26, transparent 52%),
+    linear-gradient(118deg, #60443c, var(--editor-desk) 61%, #342a2c);
+}
+.desk[data-stationery="lantern"] .letter .from { color: #765047; }
+
+/* Sea mist is a flat, luminous ground. The water supplies its own highlights. */
+.desk[data-stationery="coast"] .letter {
+  box-shadow: 0 2px 5px #344c4e0b, 0 14px 32px -12px #344c4e40;
+}
+
+/* Distant blue haze frames a darker paper, warm only at the signature. */
+.editing-desk[data-stationery="camp"] {
+  background-image: radial-gradient(ellipse at 24% 4%, #556c842e, transparent 58%),
+    linear-gradient(161deg, #283949, var(--editor-desk) 65%, #101c27);
+}
+.desk[data-stationery="camp"] .letter .from { color: #e1c8ac; }
+
+/* Pale bookcloth and the two offset leaves of an album mount. */
+.editing-desk[data-stationery="case"] {
+  background-image: repeating-linear-gradient(0deg, #625d4407 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, #fffae816 0 1px, transparent 1px 3px);
+}
+.desk[data-stationery="case"] .letter {
+  margin: 0 3px 3px 0;
+  padding: 9px 9px 0;
+  box-shadow: 1px 2px #baaf96, 3px 4px #eee5d0, 0 13px 29px -10px #4c443650;
+}
+@media (min-width: 751px) {
+  .editing-desk {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    justify-items: center;
+    height: 100dvh;
+    min-height: 0;
+    overflow: clip;
+    padding-block: clamp(8px, 2dvh, 24px);
+  }
+  .editing-desk .workspace {
+    width: 100%;
+    margin: 0;
+    min-height: 0;
+    grid-template-rows: max-content;
+    align-content: safe center;
+  }
+  .editing-desk .workspace > * {
+    scale: var(--editor-scale, 1);
+    transform-origin: top center;
+  }
+  .editing-desk textarea { resize: none; }
+}
+@media (min-width: 751px) and (max-height: 700px) {
+  .editing-desk h1 { margin-block: 8px 12px; }
+  .editing-desk label { margin-bottom: 7px; }
+  .editing-desk input:not([type="checkbox"]),
+  .editing-desk textarea { padding-block: 6px; }
+  .editing-desk .footer-option { min-height: 36px; margin-bottom: 4px; }
+}
+@media (min-width: 751px) and (max-height: 570px) {
+  .editing-desk form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+  }
+  .editing-desk form > * { grid-column: 1 / -1; }
+  .editing-desk label:has([name="from"]),
+  .editing-desk label:has([name="email"]) { grid-column: auto; }
+}
+@media (max-width: 750px) {
+  .editing-desk .workspace { grid-template-columns: minmax(0, 1fr); }
+}

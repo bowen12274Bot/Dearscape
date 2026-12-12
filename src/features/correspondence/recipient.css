@@ -1,0 +1,32 @@
+.recipient .caption {
+  max-width: min(640px, 80vw);
+  overflow-wrap: anywhere;
+}
+.recipient .caption .dedication,
+.signature {
+  font: 22px var(--serif);
+  margin: 15px 0;
+}
+.wish {
+  font: clamp(18px, 2vw, 30px) / 1.65 var(--serif);
+  white-space: pre-wrap;
+}
+.recipient:has(.wish) {
+  height: auto;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+.recipient .caption {
+  position: relative;
+  bottom: auto;
+  left: auto;
+  margin: auto auto 7vh 8vw;
+  padding-top: 15vh;
+}
+.recipient .veil {
+  background: linear-gradient(65deg, #081525c9, transparent 85%);
+}
+.day .recipient .veil {
+  background: linear-gradient(65deg, #d5f1dfdc, transparent 85%);
+}

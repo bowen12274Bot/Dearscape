@@ -30,6 +30,17 @@ try {
   await page.goto(root + "#view/999?to=&message=早安");
   assert.equal(await page.locator(".recipient .dedication").textContent(), "");
   assert.equal(await page.locator(".recipient .wish").textContent(), "早安");
+  const fixture = root + "tests/fixtures/new-work/index.html";
+  await page.goto(fixture + "#index/birthday");
+  await page.locator('.art-piece[data-work="120"][aria-hidden="false"]').click();
+  await page.locator('#edit-form a[href="#index/birthday"]').waitFor();
+  assert.equal(await page.locator('[name=message]').inputValue(), "來自試件");
+  await page.goto(fixture + "#view/120");
+  await page.locator('.recipient [data-fixture=sample]').waitFor();
+  await page.goto(fixture + "#home/1");
+  assert.equal(await page.locator(".scene-dot").count(), 7);
+  assert.equal(await page.locator("[data-fixture]").count(), 0);
+  console.log("PASS separately registered work: gallery, editor, independent mount and seven featured slots");
   console.log("PASS Back/Forward, gallery selection, numeric origin, legacy mail, unknown work and recipient URL");
 } finally {
   await browser?.close();
