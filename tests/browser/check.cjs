@@ -144,6 +144,27 @@ async function run() {
     await shot("02-festivals-pinned");
     assert.equal(await hoveredArt.evaluate((el) => getComputedStyle(el, "::after").opacity), "1");
     assert.equal(await fig(1).locator(".art-object").evaluate((el) => getComputedStyle(el, "::after").opacity), "0");
+    const selectedButton = fig(3).locator(".pin-art");
+    async function checkPointerSelection(fullscreen) {
+      assert.equal(await p.evaluate(() => !!document.fullscreenElement), fullscreen);
+      assert.equal(await selectedButton.evaluate((el) => document.activeElement === el), true);
+      assert.equal(await selectedButton.evaluate((el) => getComputedStyle(el).outlineStyle), "none");
+      assert.equal(await hoveredArt.evaluate((el) => getComputedStyle(el, "::after").opacity), "1");
+      assert.equal(await unhovered.evaluate((el) => getComputedStyle(el).pointerEvents), "none");
+      await state([1, 2, 3], 3, "pinned");
+    }
+    await p.keyboard.press("F11");
+    await p.evaluate(() => document.documentElement.requestFullscreen());
+    await checkPointerSelection(true);
+    await p.evaluate(() => document.exitFullscreen());
+    await p.keyboard.press("Escape");
+    await checkPointerSelection(false);
+    await p.keyboard.press("Tab");
+    assert.equal(await unhovered.evaluate((el) => document.activeElement === el), true);
+    await p.keyboard.press("Shift+Tab");
+    assert.equal(await selectedButton.evaluate((el) =>
+      document.activeElement === el && getComputedStyle(el).outlineStyle === "solid"), true);
+    ok("Fullscreen round trip retains the pointer selection border; Tab restores the keyboard focus ring");
     await fig(2).locator(".pin-art").hover();
     await fig(2).locator(".eye").hover();
     await p.waitForFunction((el) => getComputedStyle(el).opacity === "1", await fig(2).locator(".eye").elementHandle());

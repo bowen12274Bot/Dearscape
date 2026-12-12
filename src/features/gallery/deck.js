@@ -52,6 +52,9 @@ export class Exhibition {
       passive: false,
     });
     root.addEventListener("pointerdown", (e) => this.down(e), opts);
+    root.addEventListener("focusin", (e) => {
+      if (e.target !== this.pointerFocusedCover) this.clearPointerFocus();
+    }, opts);
     root.addEventListener(
       "pointermove",
       (e) => {
@@ -168,6 +171,12 @@ export class Exhibition {
     }
   }
   down(e) {
+    this.clearPointerFocus();
+    const coverButton = e.target.closest(".pin-art");
+    if (coverButton && e.isPrimary && e.button === 0) {
+      this.pointerFocusedCover = coverButton;
+      coverButton.setAttribute("data-pointer-focus", "");
+    }
     this.releaseCover();
     this.blockClick = false;
     if (!e.isPrimary) {
@@ -194,6 +203,10 @@ export class Exhibition {
       this.touch.pressedCover.removeAttribute("data-pressed");
       this.touch.pressedCover = null;
     }
+  }
+  clearPointerFocus() {
+    this.pointerFocusedCover?.removeAttribute("data-pointer-focus");
+    this.pointerFocusedCover = null;
   }
   up(e) {
     const g = this.touch;
@@ -252,6 +265,9 @@ export class Exhibition {
     if (fig && !e.target.closest(".eye")) this.rail?.pin(fig);
   }
   key(e) {
+    // Browser shortcuts such as F11 can change :focus-visible without moving focus.
+    if (["Tab", "Enter", " ", "ArrowLeft", "ArrowRight", "ArrowDown", "ArrowUp", "PageDown", "PageUp"].includes(e.key))
+      this.clearPointerFocus();
     if (["ArrowDown", "PageDown", "ArrowUp", "PageUp"].includes(e.key)) {
       e.preventDefault();
       if (!e.repeat)

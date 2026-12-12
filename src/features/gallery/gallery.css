@@ -170,6 +170,9 @@ body.in-exhibition {
   user-select: none;
   -webkit-user-drag: none;
 }
+.pin-art[data-pointer-focus]:focus-visible {
+  outline: none;
+}
 .art-piece figcaption {
   padding: 14px 1px 0;
   text-align: left;
@@ -214,7 +217,7 @@ body.in-exhibition {
     background-color 150ms,
     border-color 150ms;
 }
-.art-object:has(:focus-visible) .eye {
+.art-object:has(:focus-visible:not([data-pointer-focus])) .eye {
   opacity: 1;
   transform: translate(-50%, 0);
   pointer-events: auto;
