@@ -10,73 +10,6 @@ import {
   vec,
 } from "./geometry.js";
 
-function velvet() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1536;
-  canvas.height = 768;
-  const ctx = canvas.getContext("2d", { willReadFrequently: true }),
-    rng = sampler(197);
-  ctx.fillStyle = "#422233";
-  ctx.fillRect(0, 0, 1536, 768);
-  function haze(x, y, r, color) {
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, color);
-    g.addColorStop(1, "transparent");
-    ctx.fillStyle = g;
-    ctx.fillRect(x - r, y - r, r * 2, r * 2);
-  }
-  haze(1100, 275, 680, "rgba(183,109,118,.66)");
-  haze(630, 0, 580, "rgba(120,56,70,.6)");
-  haze(65, 325, 420, "rgba(45,20,33,.75)");
-  // Defocused flowering branches behind the table.
-  ctx.filter = "blur(6px)";
-  function twig(x, y, angle, len, depth) {
-    const x2 = x + Math.sin(angle) * len,
-      y2 = y - Math.cos(angle) * len;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.quadraticCurveTo(x + len * 0.13, y - len * 0.38, x2, y2);
-    ctx.lineWidth = depth * 1.4 + 1;
-    ctx.strokeStyle = "rgba(119,108,83,.54)";
-    ctx.stroke();
-    if (depth > 0) {
-      twig(
-        x2,
-        y2,
-        angle - 0.26 - rng() * 0.44,
-        len * (0.61 + rng() * 0.2),
-        depth - 1,
-      );
-      twig(
-        x2,
-        y2,
-        angle + 0.23 + rng() * 0.62,
-        len * (0.6 + rng() * 0.25),
-        depth - 1,
-      );
-    } else {
-      for (let j = 0; j < 5; j++) {
-        const px = x2 + Math.cos(j * 1.257) * 6,
-          py = y2 + Math.sin(j * 1.257) * 5;
-        haze(px, py, 10 + rng() * 7, "rgba(238,176,163,.65)");
-      }
-      haze(x2, y2, 7, "rgba(235,183,128,.67)");
-    }
-  }
-  twig(104, 628, 0.03, 146, 4);
-  twig(-42, 686, 0.75, 126, 4);
-  twig(1450, 668, 0.22, 140, 4);
-  ctx.filter = "none";
-  for (let i = 0; i < 44; i++) {
-    const x = rng() * 1536,
-      y = rng() * 680;
-    haze(x, y, 4 + rng() * 24, "rgba(255,211,166,.055)");
-  }
-  const tex = new T.CanvasTexture(canvas);
-  tex.colorSpace = T.SRGBColorSpace;
-  return tex;
-}
-
 function embroideredLinen() {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 512;
@@ -140,7 +73,6 @@ function embroideredLinen() {
 }
 
 export function setting(scene, botany) {
-  scene.background = velvet();
   const weave = noiseTexture(278, 128, true);
   weave.repeat.set(42, 22);
   const linen = clay("#ffffff", 0.97, {

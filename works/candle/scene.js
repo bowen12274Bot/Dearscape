@@ -1,6 +1,7 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import standURL from "./assets/pedestal.glb?url";
+import velvetURL from "./assets/velvet.png";
 import { ornaments } from "./geometry.js";
 import { botanicals } from "./botanicals.js";
 import { pastry } from "./pastry.js";
@@ -35,7 +36,10 @@ const duration = 7;
 async function createScene(host, { signal, onEnded, onUnavailable, autoplay }) {
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   signal.throwIfAborted();
-  const { scene: pedestal } = await new GLTFLoader().loadAsync(standURL);
+  const [{ scene: pedestal }, backdrop] = await Promise.all([
+    new GLTFLoader().loadAsync(standURL),
+    new T.ImageLoader().loadAsync(velvetURL),
+  ]);
   let renderer;
   try {
     signal.throwIfAborted();
@@ -61,6 +65,9 @@ async function createScene(host, { signal, onEnded, onUnavailable, autoplay }) {
   host.append(canvas);
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(28, 1, 0.1, 45);
+  scene.background = new T.Texture(backdrop);
+  scene.background.colorSpace = T.SRGBColorSpace;
+  scene.background.needsUpdate = true;
   const hero = host.closest(".hero");
   const recipient = hero?.classList.contains("recipient");
   const reduceMotion = () => recipient && motion.matches;
