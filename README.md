@@ -42,6 +42,7 @@ npm run dev
 | `npm run test:release` | 檢查現有 `dist/` 的發布檔、授權及本機 Pages 子路徑。 |
 
 瀏覽器回歸可分別執行 `npm run test:gallery`、`npm run test:scroll`、`npm run test:hero`、`npm run test:recipient`。
+在開發伺服器執行 `npm run test:cycle` 可額外驗證七件連續播放一整輪並回到冬夜。
 
 測試預設使用已安裝的 Chrome。截圖、模型和測試報告在 `test-results/`。Pages 工作流程由使用者手動執行。Vite 採相對資產路徑與 hash 路由。
 
