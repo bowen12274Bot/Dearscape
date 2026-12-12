@@ -14,6 +14,7 @@
     "test:3d": "node tools/three-live/check.mjs",
     "test:entrance": "node tests/browser/check-entrance.cjs",
     "test:pages": "npm run build && node tests/browser/pages.mjs",
+    "test:mail": "node --test tests/mail/delivery.test.mjs && node tests/mail/editor.mjs && node tests/mail/pages.mjs --test-build",
     "three-live": "three-live-cli"
   },
   "dependencies": {

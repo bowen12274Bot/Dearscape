@@ -64,19 +64,11 @@ function sheet(w, editing) {
           ${field("from", "署名", data.from, 'maxlength="40" required')}
           ${field("email", "收件者 Email", data.email, 'type="email" required maxlength="254" placeholder="name@example.com" autocomplete="off"')}
           <label class="footer-option"><input type="checkbox" name="showFooter" ${data.showFooter ? "checked" : ""}>顯示底部落款（Dearscape 與作品編號）</label>
-          <div class="editor-actions"><button class="primary" type="submit">預覽模擬寄送 ${icon("right", 16)}</button><a class="quiet" href="#mail/${w.id}">返回賀卡範例</a></div>
+          <div class="editor-actions"><button class="primary" type="submit">預覽郵件 ${icon("right", 16)}</button><a class="quiet" href="#mail/${w.id}">返回賀卡範例</a></div>
         </form>
       </section></div></div>`;
   }
   return `<div class="desk" ${stationeryStyle(w)}>${navigation}<div class="workspace">${preview}<section class="notes">${mark(w)}<p class="english">The correspondence</p><h1>靜態郵件範例</h1><p class="prose">收件人打開郵件時，會先看到這張靜態賀卡，也能循連結走進動態風景。</p><a class="primary" href="#edit/${w.id}">選用這張賀卡 ${icon("right", 16)}</a><a class="quiet" href="#index">回目錄挑選</a></section></div></div>`;
-}
-function confirmDialog(app, current) {
-  const data = draft(current);
-  const dlg = document.createElement("dialog");
-  dlg.innerHTML = `<p class="english">Delivery preview</p><h2>確認模擬寄送</h2><p>收件人　${esc(data.to)}<br>${esc(data.email)}</p><p>此原型只預演收件流程，不會寄出郵件。</p><button class="primary" data-act="confirm">確認模擬並欣賞 ${icon("right", 16)}</button><button class="quiet" data-act="cancel">返回修改</button>`;
-  (app.querySelector(".editing-desk[data-stationery]") ?? app).append(dlg);
-  dlg.addEventListener("close", () => dlg.remove(), { once: true });
-  dlg.showModal();
 }
 function presentation(w, q) {
   const d = {};
@@ -86,4 +78,4 @@ function presentation(w, q) {
   return `<section class="hero recipient">${stage(w)}${header("返回首頁")}<div class="caption">${mark(w)}<p class="dedication">${esc(d.to)}</p><h1>${w.title}</h1><p class="wish">${esc(d.message)}</p><div class="signature">— ${esc(d.from)}</div><a class="enter" href="#home">挑選一張自己的賀卡 ${icon("open", 14)}</a></div></section>`;
 }
 
-export { draft, recipientUrl, sheet, confirmDialog, presentation };
+export { draft, recipientUrl, sheet, presentation };

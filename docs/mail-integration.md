@@ -1,6 +1,10 @@
 # Gmail 寄送整合與驗收
 
-獨立測試頁為 [localhost:5178/mail-test/](http://localhost:5178/mail-test/)。作品為「萬家燈火」，ID 3。這條工作線沿用已分配的 `bowen/郵件整合工程師` worktree。正式編輯頁的確認視窗目前仍是模擬流程。
+主站七件作品已接入共用寄送模組。進入編輯頁、填妥收件地址，再按「預覽郵件」，可核對固定下來的收件地址、主旨、個人化文字、插畫及選用的底部落款。主站使用插畫明信片的 HTML 與純文字版本，內嵌圖片沿用編輯頁的 8:5 裁切，收件者可開啟個人化展示連結。[本機編輯頁](http://127.0.0.1:5173/#edit/4)
+
+主站的公開設定由站方提供。兩項設定齊備才啟用「以 Gmail 授權並寄送」。本機可用下方的環境變數，Pages 的手動工作流程會從同名 Actions variables 讀取。請將實際使用的來源加入 Google OAuth 設定，例如 `http://127.0.0.1:5173`。沒有設定時仍可完整預覽。
+
+工程師的獨立驗證頁保留「萬家燈火」專用樣板、燈光暖度與場景截圖功能。下文記錄該交付物與操作方式。[獨立測試頁](http://localhost:5178/mail-test/)
 
 ## 啟動與設定
 
@@ -38,7 +42,7 @@ VITE_PUBLIC_SITE_URL=https://<實際正式網域>/<實際專案路徑>/
 
 返回修改、換作品或卸載時呼叫 `reset()` 作廢既有快照與延遲授權回呼。正在 POST 時它會回傳 false，應讓同一控制器保有這次寄送直到結束。成功與結果不明均需由使用者明確開始另一封郵件。切換分頁後回來可繼續當前操作；強制關頁後可能無法取得 Gmail 回應，請核對 Gmail 寄件備份。應用程式不會跨頁或跨裝置追蹤郵件。
 
-**給作品介面維護者**　新增作品時提供上述正規化、分享、樣板及圖片輸出函式。請確認作品收件頁也使用對應的 `readHash`。共用 `recipientUrl` 目前只序列化文字，會漏掉作品參數。作品 3 的郵件樣板沒有 `showFooter` 選項；正式編輯頁要呈現可切換的落款時，需由樣板作者另行支援。本次沒有修改共用草稿介面。
+主站的 `postcardMail(work)` 直接讀取共用編輯頁的插畫、作品配色與落款選項。`recipientUrl` 將稱呼、訊息與署名寫入展示網址。獨立測試頁使用萬家燈火專用的 `shareHash` 與 `readHash`，額外記錄燈光暖度。
 
 ## 封裝與提交
 
@@ -54,7 +58,7 @@ VITE_PUBLIC_SITE_URL=https://<實際正式網域>/<實際專案路徑>/
 | --- | --- | --- |
 | M1 授權 | Chrome 在 `http://localhost:5178` 載入官方 SDK，使用提供的 Client ID 成功初始化 Token Client。模擬測試涵蓋 scope、權限不足、取消、關窗、彈窗受阻、SDK 載入失敗及失效 token。 | 真實彈窗、Google 來源白名單、同意及取得 token。初始化成功本身無法驗證白名單。 |
 | M2 郵件 | Python 標準 MIME 解析器還原中英文、Emoji、特殊字元、多行、長署名、HTML、CID 與超過 3 MiB 的圖片部分。測試核對 SHA-256、CRLF 與標頭。 | 尚無實寄證據。待確認收件地址，實際核對 Gmail 收件匣的中文、版面、內嵌圖和連結。 |
-| M3 作品 | 在 Chrome 走過作品 3 編輯、PNG 輸出、郵件預覽與模擬提交。核對核准的圖片與請求資料、重複點擊、授權取消保留內容、改動表單仍使用原快照、斷線狀態及收件頁的個人化文字。作品測試驗證 `warmth` 往返。 | 由網站工程師接正式編輯頁，並以實際 Gmail 帳號提交。 |
+| M3 作品 | Chrome 驗證七件作品的主站編輯流程、落款、圖片、收件者連結及模擬提交。獨立頁另驗證萬家燈火的 PNG、暖度、重複點擊、斷線及授權取消。 | 以實際 Gmail 帳號提交並核對收件。 |
 | M4 部署 | Vite production build 與本機 `/Dearscape/` 子路徑驗證，包括收件者免 OAuth 開啟展示頁。既有首頁、作品和編輯流程通過 Pages 回歸。 | 尚未取得正式公開根網址，未部署或跨裝置實寄。Cloud 審核與帳號名單由專案擁有者確認。 |
 
 重跑下列指令。MIME 交叉檢查需要可執行的 Python 3（可用 `PYTHON` 指定）；瀏覽器驗證使用已安裝的 Chrome。
@@ -72,4 +76,4 @@ node tests/browser/pages.mjs
 
 `gmail.send` 屬於 Google 的 sensitive scope。External / Testing 模式下，實寄僅適用於列入名單並完成授權的測試帳號。公開上線前，負責人應依實際專案狀態確認驗證要求，準備可驗證所有權的網域、公開首頁、隱私權政策、聯絡方式、scope 必要性說明及操作示範影片。隱私說明須涵蓋收件資訊、Google 寄送與分享連結可讀內容；Workspace 管理員也可能另有限制。[Gmail scope 分類](https://developers.google.com/workspace/gmail/api/auth/scopes) · [敏感權限驗證](https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification) · [Workspace 使用者資料政策](https://developers.google.com/workspace/workspace-api-user-data-developer-policy)
 
-建議由網站工程師整合本次 commit，在 Vite 的既有 build inputs 中保留 `mail-test/index.html`。若與作品分支共同合併，保留作品作者最新的 renderer，再跑郵件及網站 Pages 兩組測試。此分支可先驗收獨立測試頁，正式頁面上的「確認模擬」應待真實 Gmail 與公開網址驗證後再切換。
+主站的接點在 `src/features/mail/review.js` 與 `src/features/mail/postcard.js`。執行 `npm run test:mail` 可驗證七件作品的編輯入口、落款、內嵌圖片、收件者網址，以及模擬授權與寄送。獨立頁亦保留在正式建置入口中。真實 Gmail 收件與跨裝置開啟仍待驗證。

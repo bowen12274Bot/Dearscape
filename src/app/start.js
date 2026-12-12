@@ -8,9 +8,8 @@ import {
   sheet,
   fitEditor,
   presentation,
-  confirmDialog,
-  recipientUrl,
 } from "../features/correspondence/letter.js";
+import { reviewMail } from "../features/mail/review.js";
 import { icon, logo } from "./markup.js";
 
 export function start(exhibitionGroups) {
@@ -352,11 +351,6 @@ export function start(exhibitionGroups) {
       }
       if (act === "hold") setHold(!hold);
       if (act === "display") switchMode(mode === "3d" ? "static" : "3d");
-      if (act === "cancel") button.closest("dialog").close();
-      if (act === "confirm") {
-        button.closest("dialog").close();
-        location.hash = recipientUrl(current, draft(current));
-      }
     } else {
       const a = e.target.closest("a");
       if (a?.hash === "#home" && route === "home")
@@ -382,7 +376,7 @@ export function start(exhibitionGroups) {
   app.addEventListener("submit", (e) => {
     if (e.target.id === "edit-form") {
       e.preventDefault();
-      confirmDialog(app, current);
+      reviewMail(current, draft(current));
     }
   });
   window.addEventListener("keydown", (e) => {

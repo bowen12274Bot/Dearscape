@@ -34,8 +34,11 @@ npm run dev
 | `npm run test:entrance` | 在本機開發伺服器實測等待入場、完整四鏡播放、模型載入失敗、重試及靜態模式。 |
 | `npm run test:3d` | Three-Live 檢查浮標、渲染四視圖、匯出 GLB，再於暫時的子路徑網站用 Three.js 實際繪製。 |
 | `npm run test:pages` | 建置正式網站並在 `/Dearscape/` 下驗證場景、封面、字體、編輯及收件者網址。 |
+| `npm run test:mail` | 測試 MIME、七件作品的編輯與預覽，以及模擬授權、提交和結果不明的處理。 |
 | `npm run build`、`npm run preview` | 產生 `dist/`，在 4173 埠預覽建置結果。 |
 
-測試預設使用已安裝的 Chrome。產生的截圖、模型和測試報告在 `test-results/`。Pages 工作流程由使用者手動執行；設定 Pages 來源為 GitHub Actions 後可發布 `dist/`。Vite 採相對資產路徑，頁面使用 hash 路由。寄信流程維持本機模擬。
+測試預設使用已安裝的 Chrome。截圖、模型和測試報告在 `test-results/`。Pages 工作流程由使用者手動執行。Vite 採相對資產路徑與 hash 路由。
+
+七件作品的編輯頁均可預覽 HTML 郵件與收件者畫面。主站預設使用本機預覽。建置時提供 `VITE_GOOGLE_CLIENT_ID` 和 `VITE_PUBLIC_SITE_URL` 後，可在預覽中確認收件者，再授權 Gmail 寄送。主旨採用「Dearscape｜作品名」。[體驗生日賀卡](http://127.0.0.1:5173/#edit/4) · [郵件設定與驗證](docs/mail-integration.md)
 
 [3D 製作說明](tools/three-live/README.md) · [設計決策](docs/decisions/phase-0.2.md) · [歷史原型還原](archive/README.md)
