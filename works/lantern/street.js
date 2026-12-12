@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {makeKit,randomStream,batch,painted} from '../winter/model-kit.js';
 import {materials,sign,wetPaving,litSilk} from './materials.js';
-import {paperLantern} from './authoring/paper-lantern.js';
+import {paperLantern} from './models/paper-lantern.js';
 import {shopfronts} from './shopfronts.js';
 import {addTownscape,roofTiles} from './townscape.js';
 

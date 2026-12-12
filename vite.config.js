@@ -12,7 +12,7 @@ export default defineConfig(({ mode }) => ({
     generateBundle(_, bundle) {
       for (const item of Object.values(bundle)) {
         if (item.type !== "chunk") continue;
-        const leak = item.moduleIds.find(id => /\/(?:mail-test\/|tests\/|works\/lantern\/email\/render\.js$)/.test(id.replaceAll("\\", "/")));
+        const leak = item.moduleIds.find(id => /\/(?:mail-test\/|tests\/)/.test(id.replaceAll("\\", "/")));
         if (leak) this.error("QA module in production build: " + leak);
       }
     },

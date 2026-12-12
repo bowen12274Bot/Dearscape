@@ -1,4 +1,4 @@
-import {settingsFrom} from '../settings.js';
+import {settingsFrom} from '../works/lantern/settings.js';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function renderEmail(data,{image='cid:greeting-card',url}){
   if(!url)throw Error('請提供收件者網址');

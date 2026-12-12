@@ -1,6 +1,6 @@
 import work from "../works/lantern/work.js";
 import { defaults, settingsFrom, shareHash } from "../works/lantern/settings.js";
-import { renderEmail, plainEmail } from "../works/lantern/email/render.js";
+import { renderEmail, plainEmail } from "./lantern-template.js";
 import { composeCard, fontReady } from "../works/lantern/card.js";
 import { createDelivery } from "../src/features/mail/delivery.js";
 import { googleAuthorization, loadGoogleIdentity } from "../src/features/mail/oauth.js";

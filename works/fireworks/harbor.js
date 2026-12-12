@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {atmosphere} from './sky.js';
-import {harborBoat} from './authoring/harbor-boat.js';
-import {teahouse} from './authoring/teahouse.js';
+import {harborBoat} from './models/harbor-boat.js';
+import {teahouse} from './models/teahouse.js';
 import {waterfront} from './waterfront.js';
 import {glowFactory} from './glow.js';
 

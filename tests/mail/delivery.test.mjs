@@ -8,7 +8,7 @@ import { createDelivery, publicSite } from "../../src/features/mail/delivery.js"
 import { GMAIL_SEND, googleAuthorization } from "../../src/features/mail/oauth.js";
 import { submitGmail, DeliveryUnknown } from "../../src/features/mail/gmail.js";
 import { settingsFrom, shareHash, readHash } from "../../works/lantern/settings.js";
-import { renderEmail, plainEmail } from "../../works/lantern/email/render.js";
+import { renderEmail, plainEmail } from "../../mail-test/lantern-template.js";
 
 const work = { id: 3, settingsFrom, shareHash, renderEmail, plainEmail };
 const draft = { to: "朋友 <&>", from: "跨海的朋友".repeat(8), message: "平安 🏮\nHello & <world>!",
