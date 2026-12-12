@@ -16,6 +16,7 @@
     "test:gallery": "node tests/browser/check.cjs",
     "test:scroll": "node tests/browser/check-scroll.cjs",
     "test:hero": "node tests/browser/check-hero.cjs",
+    "test:contract": "node tests/browser/artwork-contract.mjs",
     "test:cycle": "node tests/browser/reel-cycle.mjs",
     "test:recipient": "node tests/browser/recipient.mjs",
     "test:3d": "node tools/three-live/check.mjs",
