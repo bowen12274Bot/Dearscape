@@ -43,3 +43,14 @@ function presentation(w, q) {
 }
 
 export { sheet, presentation };
+
+// Loading a recipient scene has a shorter lifetime than the page or its editor drafts.
+export function mountRecipient(host, work) {
+  let closed = false, dispose;
+  if (host && work.moving) {
+    work.loadScene().then(module => {
+      if (!closed) dispose = module.mountScene(host, work);
+    }).catch(() => { /* The poster stays visible. */ });
+  }
+  return () => { closed = true; dispose?.(); };
+}
