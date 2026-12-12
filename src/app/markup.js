@@ -14,6 +14,7 @@ const icons = {
   down: '<path d="M12 3v17m-7-7 7 7 7-7"/>',
   open: '<path d="M5 17 18 4M7 4h11v11"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 6 9 7 9-7"/>',
+  play: '<path d="m8 5 11 7-11 7z"/>',
 };
 const icon = (key, size = 20) =>
   `<svg aria-hidden="true" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${icons[key]}</svg>`;

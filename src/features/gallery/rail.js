@@ -84,11 +84,11 @@ export class Gallery {
     const work = this.items[wrap(slot, this.items.length)];
     const link = document.createElement("a");
     link.className = "art-piece";
-    link.href = "#mail/" + work.id;
+    link.href = "#edit/" + work.id;
     link.draggable = false;
     link.dataset.work = work.id;
     link.dataset.slot = slot;
-    link.setAttribute("aria-label", `預覽${work.title}`);
+    link.setAttribute("aria-label", `寫這張賀卡：${work.title}`);
     link.innerHTML = `<span class="art-object"><img src="${work.cover}" alt="" draggable="false"></span>
       <span class="art-caption"><span>${work.title}</span><i lang="en">${work.en}</i></span>`;
     this.track.append(link);
@@ -158,6 +158,13 @@ export class Gallery {
   move(direction) {
     if (!this.loop) return;
     this.slide(this.target + direction);
+  }
+  showWork(id) {
+    if (this.el.dataset.visible.split(",").includes(String(id))) return;
+    const index = this.items.findIndex(work => work.id === id);
+    if (index < 0) return;
+    this.position = this.target = index;
+    this.update();
   }
   slide(target) {
     cancelAnimationFrame(this.frame);

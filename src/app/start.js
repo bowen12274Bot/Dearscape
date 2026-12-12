@@ -21,7 +21,7 @@ export function start(exhibitionGroups) {
     ]),
   );
   const memory = exhibitionGroups.map(() => ({ start: 0 }));
-  let deck = null,
+  let deck = null, selectionOrigin = null,
     lastRoom = 1;
 
   const app = document.querySelector("#app");
@@ -250,6 +250,10 @@ export function start(exhibitionGroups) {
       if (next === "home" && works.some((w) => w.id === Number(id)))
         selected = Number(id);
       heroVisible = section === 0;
+      const returnWork = section && selectionOrigin?.section === section ? current?.id : null;
+      if (returnWork)
+        memory[section - 1].start = selectionOrigin.start;
+      selectionOrigin = null;
       current = byId(selected);
       theme(current);
       document.body.classList.add("in-exhibition");
@@ -268,7 +272,14 @@ export function start(exhibitionGroups) {
         showSection,
       );
       showSection(section);
+      if (returnWork) deck.rail.showWork(returnWork);
     } else {
+      if (next === "mail" || next === "edit") {
+        selectionOrigin = history.state?.selectionOrigin ?? (deck
+          ? { section: deck.section, start: deck.rail?.memory.start ?? 0, home: selected }
+          : selectionOrigin ?? { section: 0, home: byId(Number(id)).id });
+        history.replaceState({ ...history.state, selectionOrigin }, "");
+      }
       if (deck) {
         deck.destroy();
         deck = null;
@@ -283,7 +294,9 @@ export function start(exhibitionGroups) {
       app.innerHTML =
         route === "view"
           ? presentation(current, new URLSearchParams(query))
-          : sheet(current, route === "edit");
+          : sheet(current, route === "edit", selectionOrigin.section
+            ? `#index/${roomKeys[selectionOrigin.section - 1]}`
+            : `#home/${selectionOrigin.home}`);
       if (route === "edit") cleanup = fitEditor(app.querySelector(".workspace"));
       scrollTo({ top: 0, behavior: "instant" });
       if (route === "view") live(current);
@@ -297,7 +310,7 @@ export function start(exhibitionGroups) {
   let pageTransition;
   function navigate() {
     pageTransition?.skipTransition();
-    const match = /^#mail\/(\d+)$/.exec(location.hash);
+    const match = /^#edit\/(\d+)$/.exec(location.hash);
     if (
       !deck?.section ||
       !match ||

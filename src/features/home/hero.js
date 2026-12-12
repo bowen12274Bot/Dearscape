@@ -28,7 +28,7 @@ function reel(w, works) {
   return `<footer class="scene-dock"><div class="scene-dots" role="group" aria-label="切換作品">${dots}</div><a class="descend" href="#index" aria-label="向下瀏覽風景目錄">${icon("down", 21)}</a></footer>`;
 }
 export function hero(w, works) {
-  return `${stage(w)}${header()}<button class="arrow prev" data-act="prev" aria-label="上一件作品">${icon("left")}</button><button class="arrow next" data-act="next" aria-label="下一件作品">${icon("right")}</button><div class="caption" aria-live="off">${mark(w)}<h1>${w.title}</h1><div class="english">${w.en}</div><a class="enter" href="#mail/${w.id}">${icon("mail", 17)} 展開這張賀卡 ${icon("open", 14)}</a></div>${reel(w, works)}`;
+  return `${stage(w)}${header()}<button class="arrow prev" data-act="prev" aria-label="上一件作品">${icon("left")}</button><button class="arrow next" data-act="next" aria-label="下一件作品">${icon("right")}</button><div class="caption" aria-live="off">${mark(w)}<h1>${w.title}</h1><div class="english">${w.en}</div><a class="enter" href="#edit/${w.id}">${icon("mail", 17)} 寫這張賀卡 ${icon("open", 14)}</a></div>${reel(w, works)}`;
 }
 
 // Keep the actual outgoing canvas/video in place. Reading a WebGL canvas
@@ -77,7 +77,7 @@ export function updateHero(hero, next) {
   hero.querySelector(".record").outerHTML = mark(next);
   hero.querySelector("h1").textContent = next.title;
   hero.querySelector(".english").textContent = next.en;
-  hero.querySelector(".enter").href = `#mail/${next.id}`;
+  hero.querySelector(".enter").href = `#edit/${next.id}`;
   hero.querySelectorAll(".scene-dot").forEach((dot) => {
     const active = Number(dot.dataset.scene) === next.id;
     dot.setAttribute("aria-current", String(active));

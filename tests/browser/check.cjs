@@ -132,18 +132,18 @@ async function run() {
     assert.equal(await fig(3).evaluate(el => el === document.activeElement), true);
     await p.keyboard.press("Enter");
     await p.locator(".letter").waitFor();
-    assert.match(p.url(), /#mail\/3$/);
-    await p.goBack();
+    assert.match(p.url(), /#edit\/3$/);
+    await p.locator(".editor-actions .quiet").click();
     await room(1);
     await state([1, 2, 3], 2);
     for (const [id, target] of [[1, ".art-object"], [2, ".art-caption"]]) {
       await fig(id).locator(target).click();
       await p.locator(".letter").waitFor();
-      assert(p.url().endsWith("#mail/" + id));
+      assert(p.url().endsWith("#edit/" + id));
       await p.goBack();
       await room(1);
     }
-    ok("Center fallback, hover and leave, fullscreen, keyboard, cover and caption preview");
+    ok("Center fallback, hover and leave, fullscreen, keyboard, direct editing and return to the gallery");
     await p.mouse.move(720, 420);
     await Promise.all(
       Array.from({ length: 14 }, (_, n) =>
@@ -367,7 +367,7 @@ async function run() {
         await state([104, 105, 106], 105);
         await fig(106).click();
         await p.locator(".letter").waitFor();
-        assert.match(p.url(), /#mail\/106$/);
+        assert.match(p.url(), /#edit\/106$/);
         assert.match(await p.locator(".still img").getAttribute("alt"), /測試 06/);
       }
     }
@@ -419,7 +419,7 @@ async function run() {
     await m.waitForFunction((el) => getComputedStyle(el).translate === "0px 2px", mobileCover, { timeout: 2000 });
     await touch("touchEnd", []);
     await m.locator(".letter").waitFor();
-    assert(m.url().endsWith("#mail/1"));
+    assert(m.url().endsWith("#edit/1"));
     await m.goBack();
     await room(1, m);
     await swipe(275, 400, 85, 422);
@@ -440,7 +440,7 @@ async function run() {
     await touch("touchStart", [[x, y]]);
     await touch("touchEnd", []);
     await m.locator(".letter").waitFor();
-    assert.match(m.url(), /#mail\/5$/);
+    assert.match(m.url(), /#edit\/5$/);
     assert.equal(await m.evaluate(() => visualViewport.scale), 1);
     await m.goBack();
     await room(3, m);

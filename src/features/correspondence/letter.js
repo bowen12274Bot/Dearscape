@@ -51,7 +51,7 @@ function stationeryStyle(work) {
   });
   return `data-stationery="${work.key}" style="${colors.join(";")}"`;
 }
-function sheet(w, editing) {
+function sheet(w, editing, returnHash) {
   const data = draft(w);
   const navigation = header("風景目錄");
   const preview = `<div class="paper-wrap">${stationary(w, data)}${editing ? "" : `<div class="mail-links"><a href="${esc(recipientUrl(w, data))}">${icon("play", 15)} 欣賞動態賀卡</a><a href="#home">前往 Dearscape ${icon("open", 13)}</a></div>`}</div>`;
@@ -64,7 +64,7 @@ function sheet(w, editing) {
           ${field("from", "署名", data.from, 'maxlength="40" required')}
           ${field("email", "收件者 Email", data.email, 'type="email" required maxlength="254" placeholder="name@example.com" autocomplete="off"')}
           <label class="footer-option"><input type="checkbox" name="showFooter" ${data.showFooter ? "checked" : ""}>顯示底部落款（Dearscape 與作品編號）</label>
-          <div class="editor-actions"><button class="primary" type="submit">預覽郵件 ${icon("right", 16)}</button><a class="quiet" href="#mail/${w.id}">返回賀卡範例</a></div>
+          <div class="editor-actions"><button class="primary" type="submit">預覽郵件 ${icon("right", 16)}</button><a class="quiet" href="${esc(returnHash)}">返回選卡</a></div>
         </form>
       </section></div></div>`;
   }
