@@ -1,0 +1,5 @@
+# These files reach the release verbatim or as raw shader strings.
+*.html text eol=lf
+*.glsl text eol=lf
+public/favicon.svg text eol=lf
+public/licenses/*.txt text eol=lf

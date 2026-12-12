@@ -1,6 +1,6 @@
 # 發布與還原
 
-正式站以 GitHub Pages 的 /Dearscape/ 子路徑提供服務。Vite base 為 ./，深連結保留在 hash。Production 命令 npm run build 產生 dist/。獨立郵件實驗室在 npm run build:qa 的 dist-qa/，僅供本機驗證。
+正式站以 GitHub Pages 的 /Dearscape/ 子路徑提供服務。Git 屬性固定 HTML、raw GLSL、favicon 與隨附文字授權的 LF，以便控制 Windows 與 Linux 之間的輸出位元組。Vite base 為 ./，深連結保留在 hash。Production 命令 npm run build 產生 dist/。獨立郵件實驗室在 npm run build:qa 的 dist-qa/，僅供本機驗證。
 
 1. 在獨立 checkout 記錄候選 SHA，按 [測試手冊](testing.md) 驗收，人工操作首頁、長廊、書桌、郵件與收件頁。核對正式與 QA 資產清單，保存 SHA、套件環境、發佈 artifact 與校驗值。
 2. 經批准後再核對遠端 main。若仍為候選祖先，可 fast-forward 至已測 SHA；若已有更新，先另建整合候選並重跑，不覆寫他人成果。推送及觸發手動 workflow 由發布授權決定。
