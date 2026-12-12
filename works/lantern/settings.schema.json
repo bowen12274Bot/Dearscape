@@ -1,0 +1,28 @@
+{
+  "title": "Dearscape 03 萬家燈火",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "recipientName": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "親愛的你"
+    },
+    "senderName": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "掛念你的朋友"
+    },
+    "message": {
+      "type": "string",
+      "maxLength": 180,
+      "default": "把一盞燈留給你，願新的一年平安團圓。"
+    },
+    "warmth": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0.78
+    }
+  }
+}

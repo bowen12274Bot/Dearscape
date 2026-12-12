@@ -1,7 +1,7 @@
 import { stage, header, mark, icon } from "../../app/markup.js";
 
 // Load the appropriate time-zero still while the illustration is on screen.
-// The portrait breakpoint matches the winter storyboard camera.
+// Each work uses the same portrait breakpoint as its live camera.
 export function prepareFirstFrame(stage, work) {
   let picture = stage.querySelector(".first-frame");
   if (picture && picture.dataset.work !== work.key) {
@@ -11,7 +11,7 @@ export function prepareFirstFrame(stage, work) {
   if (!work.firstFrame) return;
   if (!picture) {
     stage.insertAdjacentHTML("afterbegin", `<picture class="first-frame" data-work="${work.key}">
-      <source media="(aspect-ratio < 17/20)" srcset="${work.firstFrame.portrait}">
+      <source media="(aspect-ratio < ${work.firstFrame.portraitAspect})" srcset="${work.firstFrame.portrait}">
       <img src="${work.firstFrame.wide}" alt="">
     </picture>`);
     picture = stage.firstElementChild;

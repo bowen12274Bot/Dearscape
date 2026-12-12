@@ -15,7 +15,7 @@ export default {
   accent: "#f5be98",
   pigments: ["#263245", "#485571", "#b0b9cd", "#b68c7a"],
   moving: true,
-  firstFrame: { wide: wideFrame, portrait: portraitFrame },
+  firstFrame: { wide: wideFrame, portrait: portraitFrame, portraitAspect: "17/20" },
   loadScene: () => import("./scene.js"),
   art: poster,
   cover,
