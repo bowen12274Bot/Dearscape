@@ -1,0 +1,20 @@
+:root { color-scheme: light; font: 16px/1.6 system-ui, sans-serif; color: #40272a; background: #f7f3eb; }
+* { box-sizing: border-box; }
+main { max-width: 44rem; padding: 1.5rem; margin: auto; }
+header { border-bottom: 2px solid #ac7947; margin-bottom: 1.5rem; }
+h1, h2, legend { font-family: Georgia, "PMingLiU", serif; }
+header p { color: #73503c; margin-bottom: 0; }
+h1 { margin: .1rem 0 1rem; }
+fieldset { border: 0; padding: 0; min-width: 0; }
+legend { font-weight: bold; font-size: 1.3rem; }
+label { display: grid; gap: .2rem; margin: .7rem 0; }
+input, textarea, button { font: inherit; }
+input, textarea { width: 100%; border: 1px solid #987f73; border-radius: .25rem; padding: .45rem; }
+details { margin: .8rem 0; }
+summary { cursor: pointer; }
+button { background: #663b43; color: white; border: 0; border-radius: .25rem; padding: .6rem 1rem; cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+iframe { width: 100%; height: min(42rem, 65vh); border: 1px solid #ab8f7c; }
+pre, #envelope { white-space: pre-wrap; overflow-wrap: anywhere; }
+#capture { position: fixed; top: 0; left: -640px; width: 320px; height: 180px; pointer-events: none; }
+[hidden] { display: none; }

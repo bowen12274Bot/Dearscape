@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex"><title>萬家燈火 · Gmail 寄送測試｜Dearscape</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body><main>
+  <header><p>Dearscape · 萬家燈火</p><h1>Gmail 寄送測試</h1></header>
+  <form id="editor"><fieldset>
+    <legend>郵件內容</legend>
+    <label>收件者 Email<input required type="email" maxlength="254" name="email" autocomplete="off"></label>
+    <label>主旨<input required maxlength="256" name="subject" value="一封來自萬家燈火的新春賀卡"></label>
+    <label>收件人稱呼<input required maxlength="40" name="to"></label>
+    <label>祝福文字<textarea required maxlength="180" name="message" rows="3"></textarea></label>
+    <label>寄件者署名<input required maxlength="40" name="from"></label>
+    <label>場景燈光暖度<input type="range" name="warmth" min="0" max="1" step=".01"></label>
+    <details id="config"><summary>測試環境設定</summary>
+      <label>正式網站根網址<input type="url" name="siteUrl" placeholder="https://你的網域/Dearscape/"></label>
+      <label>Google Web OAuth Client ID<input name="clientId" autocomplete="off" placeholder="可留白，只檢查寄送預覽"></label>
+    </details>
+    <p>取得展示連結的人可以閱讀稱呼、祝福及署名。</p>
+    <button type="submit">產生寄送預覽</button>
+  </fieldset></form>
+  <section id="review" hidden>
+    <h2>確認寄送內容</h2><p id="envelope"></p>
+    <div id="email-preview"></div>
+    <details><summary>純文字版本</summary><pre></pre></details>
+    <button id="confirm" type="button" disabled>確認並使用 Gmail 寄送</button>
+  </section>
+  <p role="status" aria-live="polite" id="status"></p>
+  <button id="edit" type="button" hidden>返回編輯</button>
+  <div id="capture" aria-hidden="true"></div>
+</main><script type="module" src="./main.js"></script></body></html>
