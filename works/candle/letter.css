@@ -37,11 +37,6 @@
 .recipient.candle-playing .caption h1 {
   font-size: clamp(32px, 3.5vw, 62px);
 }
-@media (min-width: 751px) and (min-aspect-ratio: 1/1) {
-  .hero:has(> .stage[data-landscape="candle"][data-playback="playing"]) .caption h1 {
-    font-size: clamp(26px, 3.65vw, 64px);
-  }
-}
 @media (max-width: 750px) {
   .recipient.candle-playing .stage {
     height: 100svh;
@@ -56,8 +51,5 @@
   }
   .recipient.candle-sealed .caption {
     display: none;
-  }
-  .hero:has(> .stage[data-landscape="candle"][data-playback="playing"]) .caption h1 {
-    font-size: clamp(36px, 8vw, 54px);
   }
 }

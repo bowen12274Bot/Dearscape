@@ -950,6 +950,9 @@ h1[tabindex="-1"]:focus {
   letter-spacing: 0.018em;
   margin: 12px 0 7px;
 }
+.hero:not(.recipient) > .stage:is([data-landscape="candle"], [data-landscape="coast"], [data-landscape="case"]) ~ .caption h1 {
+  font-size: clamp(34px, min(3.45vw, 8.4svh), 60px);
+}
 .scene-dock {
   --dot-target: clamp(26px, 8.3vw, 34px);
   position: absolute;
