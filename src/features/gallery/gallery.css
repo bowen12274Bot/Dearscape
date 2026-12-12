@@ -18,31 +18,28 @@ body.in-exhibition {
   height: 100%;
   min-height: 0;
   overflow: clip;
-  opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition:
-    opacity var(--section-ms) ease,
-    transform var(--section-ms) cubic-bezier(0.22, 0.72, 0.24, 1),
-    visibility 0s var(--section-ms);
 }
+/* The later chapter dissolves over an opaque earlier one in either direction.
+   Keeping that stacking order on reversal lets opacity retrace its current value. */
 .exhibition .room[data-side="above"] {
-  transform: translateY(-6%) scale(0.975);
+  opacity: 1;
+  z-index: 0;
 }
 .exhibition .room[data-side="below"] {
-  transform: translateY(7%) scale(1.025);
-}
-/* Fade the departing room over a fully painted destination, including on reversal. */
-.exhibition .room[data-departing] {
+  opacity: 0;
   z-index: 2;
+}
+.exhibition .room[data-departing] {
+  transition: opacity var(--section-ms) ease-in-out, visibility 0s var(--section-ms);
 }
 .exhibition .room[data-side="here"] {
   opacity: 1;
   visibility: visible;
-  transform: none;
   pointer-events: auto;
   z-index: 1;
-  transition: transform var(--section-ms) cubic-bezier(0.22, 0.72, 0.24, 1);
+  transition: opacity var(--section-ms) ease-in-out;
 }
 .exhibition .room:focus {
   outline: none;
@@ -78,15 +75,6 @@ body.in-exhibition {
 }
 .gallery-room .brand .crest {
   color: inherit;
-}
-.folio {
-  font: italic 17px var(--latin);
-  letter-spacing: 0.06em;
-}
-.folio i {
-  font-style: normal;
-  opacity: 0.5;
-  margin: 0 8px;
 }
 .gallery-hall {
   position: relative;
@@ -145,7 +133,20 @@ body.in-exhibition {
     0 2px 5px #1114;
   transition:
     transform var(--focus-ms) ease,
+    translate 160ms ease-out,
     box-shadow var(--focus-ms) ease;
+}
+.art-object::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 1px solid rgb(255 248 230 / 48%);
+  opacity: 0;
+  transition: opacity var(--focus-ms) ease;
+}
+.art-piece[data-focused="true"] .art-object::after {
+  opacity: 1;
 }
 .art-piece[data-focused="true"] .art-object {
   transform: translateY(var(--focus-lift)) scale(var(--focus-scale));
@@ -202,14 +203,16 @@ body.in-exhibition {
   left: 50%;
   bottom: var(--eye-bottom);
   background: rgb(19 27 35 / var(--eye-alpha));
-  border: 1px solid #ffffff66;
+  border: 1px solid rgb(255 250 240 / 32%);
   backdrop-filter: blur(5px);
   opacity: 0;
   pointer-events: none;
   transform: translate(-50%, 4px);
   transition:
-    opacity 0.18s,
-    transform 0.18s;
+    opacity 170ms ease-out,
+    transform 170ms ease-out,
+    background-color 150ms,
+    border-color 150ms;
 }
 .art-object:has(:focus-visible) .eye {
   opacity: 1;
@@ -217,11 +220,32 @@ body.in-exhibition {
   pointer-events: auto;
 }
 @media (hover: hover) and (pointer: fine) {
+  .art-piece:hover .art-object {
+    translate: 0 -2px;
+  }
+  .art-piece:has(.pin-art:active, figcaption:active) .art-object {
+    translate: 0 2px;
+    transition-duration: var(--focus-ms), 70ms, var(--focus-ms);
+  }
   .art-object:hover .eye {
-    opacity: 1;
+    opacity: 0.78;
     pointer-events: auto;
     transform: translate(-50%, 0);
+    transition-duration: var(--eye-reveal-ms), var(--eye-reveal-ms), 150ms, 150ms;
   }
+  .art-object .eye:is(:hover, :focus-visible) {
+    opacity: 1;
+    border-color: rgb(255 250 240 / 72%);
+    background-color: rgb(19 27 35 / 56%);
+    transition-duration: 150ms;
+  }
+}
+.art-piece[data-pressed] .art-object {
+  translate: 0 2px;
+  transition-duration: var(--focus-ms), 70ms, var(--focus-ms);
+}
+.eye:active svg {
+  transform: scale(0.92);
 }
 @media (hover: none), (pointer: coarse) {
   .eye {
@@ -303,7 +327,11 @@ body.in-exhibition {
 @media (prefers-reduced-motion: reduce) {
   .exhibition .room,
   .art-object,
+  .art-object::after,
   .eye {
     transition: none !important;
+  }
+  .art-piece .art-object {
+    translate: none !important;
   }
 }

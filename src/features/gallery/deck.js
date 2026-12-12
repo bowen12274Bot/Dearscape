@@ -6,7 +6,7 @@ const chevron = (d) =>
 function roomMarkup(group, i, logo) {
   return `<section class="room gallery-room" data-room="${i + 1}" aria-labelledby="room-title-${i}" inert>
   <div class="atmosphere" aria-hidden="true"></div>
-  <header>${logo()}<span class="folio" aria-label="章節 ${i + 2}，共四章">0${i + 2} <i>/</i> 04</span></header>
+  <header>${logo()}</header>
   <div class="gallery-hall"><div class="room-name"><h2 id="room-title-${i}">${group.label}</h2><i lang="en">${group.en}</i></div>
   <div class="hanging"><button class="rail-arrow" data-shift="-1" aria-label="長廊向左">${chevron(-1)}</button>
   <div class="gallery-window"><div class="gallery-track"></div></div>
@@ -35,6 +35,7 @@ export class Exhibition {
       "glow-alpha": S.glowOpacity,
       "eye-size": S.eyeSize + "px",
       "eye-alpha": S.eyeOpacity,
+      "eye-reveal-ms": S.eyeRevealMs + "ms",
       "eye-bottom": S.eyeBottom + "%",
       "mist-blur": S.mistBlur + "px",
       "fog-saturation": S.fogSaturation,
@@ -60,6 +61,7 @@ export class Exhibition {
             S.tapTravel
         ) {
           this.touch.moved = true;
+          this.releaseCover();
           this.lastTap = null;
         }
       },
@@ -69,6 +71,7 @@ export class Exhibition {
     root.addEventListener(
       "pointercancel",
       () => {
+        this.releaseCover();
         this.touch = null;
         this.lastTap = null;
         this.blockClick = true;
@@ -109,6 +112,7 @@ export class Exhibition {
     this.show(index, initial);
   }
   show(index, initial = false) {
+    this.releaseCover();
     this.rails[this.section - 1]?.stop();
     const previous = this.section;
     this.section = index;
@@ -164,6 +168,7 @@ export class Exhibition {
     }
   }
   down(e) {
+    this.releaseCover();
     this.blockClick = false;
     if (!e.isPrimary) {
       this.touch = null;
@@ -178,10 +183,22 @@ export class Exhibition {
       moved: false,
       work: e.target.closest(".art-piece")?.dataset.work,
     };
+    if (e.pointerType === "touch" && e.target.closest(".pin-art, figcaption")) {
+      const cover = e.target.closest(".art-piece");
+      this.touch.pressedCover = cover;
+      cover.setAttribute("data-pressed", "");
+    }
+  }
+  releaseCover() {
+    if (this.touch?.pressedCover) {
+      this.touch.pressedCover.removeAttribute("data-pressed");
+      this.touch.pressedCover = null;
+    }
   }
   up(e) {
     const g = this.touch;
     if (!g || g.id !== e.pointerId) return;
+    this.releaseCover();
     this.touch = null;
     const dx = e.clientX - g.x,
       dy = e.clientY - g.y;

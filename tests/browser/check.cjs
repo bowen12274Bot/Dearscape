@@ -107,6 +107,7 @@ async function run() {
     await p.locator(".descend").click();
     await room(1);
     await state([1, 2, 3], 1);
+    assert.equal(await p.locator(".gallery-room .folio").count(), 0);
     await shot("02-festivals");
     let count = await p.evaluate(() => drawCount);
     await sleep(400);
@@ -122,12 +123,16 @@ async function run() {
     );
     await fig(3).locator(".pin-art").hover();
     await p.waitForFunction(
-      (el) => getComputedStyle(el).opacity === "1",
+      (el) => Number(getComputedStyle(el).opacity) === 0.78,
       await unhovered.elementHandle(),
       { timeout: 2500 },
     );
     await state([1, 2, 3], 1);
-    await fig(3).locator(".pin-art").click();
+    const hoveredArt = await fig(3).locator(".art-object").elementHandle();
+    assert.equal(await hoveredArt.evaluate((el) => getComputedStyle(el).translate), "0px -2px");
+    await p.mouse.down();
+    await p.waitForFunction((el) => getComputedStyle(el).translate === "0px 2px", hoveredArt);
+    await p.mouse.up();
     await state([1, 2, 3], 3, "pinned");
     assert.match(p.url(), /#index/);
     await p.mouse.move(2, 2);
@@ -137,8 +142,12 @@ async function run() {
       { timeout: 2500 },
     );
     await shot("02-festivals-pinned");
+    assert.equal(await hoveredArt.evaluate((el) => getComputedStyle(el, "::after").opacity), "1");
+    assert.equal(await fig(1).locator(".art-object").evaluate((el) => getComputedStyle(el, "::after").opacity), "0");
     await fig(2).locator(".pin-art").hover();
     await fig(2).locator(".eye").hover();
+    await p.waitForFunction((el) => getComputedStyle(el).opacity === "1", await fig(2).locator(".eye").elementHandle());
+    await p.screenshot({ path: path.join(dest, "02-festivals-eye.jpg"), quality: 90 });
     await fig(2).locator(".eye").click();
     await p.locator(".letter").waitFor();
     assert.match(p.url(), /#mail\/2$/);
@@ -433,7 +442,11 @@ async function run() {
     await state([1], 1, "auto", m);
     await shot("06-mobile-festivals", m);
     assert.equal(await active(m).locator(".eye:visible").count(), 0);
-    await fig(1, m).locator(".pin-art").tap();
+    const mobileCover = await fig(1, m).locator(".art-object").elementHandle();
+    const mobileBox = await mobileCover.boundingBox();
+    await touch("touchStart", [[mobileBox.x + mobileBox.width / 2, mobileBox.y + mobileBox.height / 2]]);
+    await m.waitForFunction((el) => getComputedStyle(el).translate === "0px 2px", mobileCover, { timeout: 2000 });
+    await touch("touchEnd", []);
     await state([1], 1, "pinned", m);
     await swipe(275, 400, 85, 422);
     await state([2], 2, "auto", m);

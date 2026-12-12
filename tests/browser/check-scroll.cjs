@@ -89,8 +89,35 @@ async function run() {
       );
     const wheel = (dir) => page.mouse.wheel(0, dir * 110);
     await waitForSection(0);
+    // Sample both composited rooms during the first dissolve, before they settle.
+    await page.evaluate(() => {
+      window.firstTurn = new Promise((resolve) => {
+        const deck = document.querySelector(".exhibition");
+        const incoming = deck.querySelector('[data-room="1"]');
+        let samples = 0, maxEdgeDrift = 0;
+        function sample() {
+          const opacity = Number(getComputedStyle(incoming).opacity);
+          if (deck.dataset.active === "1" && opacity > 0 && opacity < 1) {
+            samples++;
+            for (const room of [deck.firstElementChild, incoming]) {
+              const box = room.getBoundingClientRect();
+              maxEdgeDrift = Math.max(maxEdgeDrift, Math.abs(box.x), Math.abs(box.y),
+                Math.abs(box.right - innerWidth), Math.abs(box.bottom - innerHeight));
+            }
+          }
+          if (deck.dataset.active === "1" && opacity === 1)
+            resolve({ samples, maxEdgeDrift });
+          else requestAnimationFrame(sample);
+        }
+        requestAnimationFrame(sample);
+      });
+    });
     await wheel(1);
     await waitForSection(1);
+    const turn = await page.evaluate(() => window.firstTurn);
+    assert(turn.samples > 0 && turn.maxEdgeDrift < 1,
+      "Expected a full-viewport dissolve: " + JSON.stringify(turn));
+    console.log("First chapter dissolve:", turn);
     await page.waitForTimeout(750);
     await checkCovers(page, 1);
     await wheel(1);
