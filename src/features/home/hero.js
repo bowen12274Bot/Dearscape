@@ -31,7 +31,45 @@ export function hero(w, works, hold) {
   return `${stage(w)}${header()}<button class="arrow prev" data-act="prev" aria-label="上一件作品">${icon("left")}</button><button class="arrow next" data-act="next" aria-label="下一件作品">${icon("right")}</button><div class="caption" aria-live="off">${mark(w)}<h1>${w.title}</h1><div class="english">${w.en}</div><a class="enter" href="#mail/${w.id}">${icon("mail", 17)} 展開這張賀卡 ${icon("open", 14)}</a></div>${reel(w, works, hold)}`;
 }
 
-export function updateHero(hero, prev, next, posterTransition) {
+// Keep the actual outgoing canvas/video in place. Reading a WebGL canvas
+// after compositing can yield a blank frame and forces a GPU readback.
+export function createReelDissolve() {
+  const layers = new Set();
+  let waiting = null;
+  function release(layer) {
+    if (!layers.delete(layer)) return;
+    if (waiting === layer) waiting = null;
+    layer.animation?.cancel();
+    layer.dispose();
+    layer.stage.remove();
+  }
+  return {
+    retain(stage, dispose) {
+      if (waiting || matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+      const incoming = stage.cloneNode(false);
+      stage.before(incoming);
+      const veil = stage.parentElement.querySelector(".veil");
+      stage.style.setProperty("--outgoing-veil", getComputedStyle(veil).backgroundImage);
+      stage.className = "old-frame";
+      waiting = { stage, dispose };
+      layers.add(waiting);
+      return true;
+    },
+    reveal() {
+      if (!waiting) return;
+      const layer = waiting;
+      waiting = null;
+      const animation = layer.stage.animate([{opacity:1}, {opacity:0}], {
+        duration: 760, easing: "ease-in-out", fill: "forwards",
+      });
+      layer.animation = animation;
+      animation.onfinish = () => release(layer);
+    },
+    clear() { for (const layer of layers) release(layer); },
+  };
+}
+
+export function updateHero(hero, next) {
   const dotFocused = document.activeElement?.matches(".scene-dot");
   const stage = hero.querySelector(".stage");
   stage.dataset.landscape = next.key;
@@ -46,12 +84,4 @@ export function updateHero(hero, prev, next, posterTransition) {
     dot.tabIndex = active ? 0 : -1;
     if (active && dotFocused) dot.focus({ preventScroll: true });
   });
-  hero.querySelector(".old-frame")?.remove();
-  if (!posterTransition) return;
-  const fade = document.createElement("div");
-  fade.className = "old-frame";
-  fade.dataset.landscape = prev.key;
-  fade.style.backgroundImage = `url("${prev.art}")`;
-  hero.prepend(fade);
-  setTimeout(() => fade.remove(), 650);
 }

@@ -1,7 +1,7 @@
 import { featured as works } from "../../works/catalog.js";
 import { Exhibition, deckMarkup } from "../features/gallery/deck.js";
 import { roomKeys } from "../features/gallery/config.js";
-import { hero, prepareFirstFrame, updateHero } from "../features/home/hero.js";
+import { createReelDissolve, hero, prepareFirstFrame, updateHero } from "../features/home/hero.js";
 import { entrance, preferredMode, saveMode } from "../features/home/entrance.js";
 import { FilmSlot } from "../features/home/film-slot.js";
 import {
@@ -25,6 +25,7 @@ export function start(exhibitionGroups) {
     lastRoom = 1;
 
   const app = document.querySelector("#app");
+  const dissolve = createReelDissolve();
   const byId = (id) => allWorks.get(id) || works[0];
   let selected = 1,
     route = "",
@@ -48,8 +49,9 @@ export function start(exhibitionGroups) {
     document.body.style.setProperty("--ink", w.ink);
     document.body.style.setProperty("--accent", w.accent);
   }
-  function teardown() {
+  function teardown(changingWork = false) {
     epoch++;
+    if (!changingWork) dissolve.clear();
     clearTimeout(preloadTimer);
     standby?.dispose();
     standby = null;
@@ -126,6 +128,7 @@ export function start(exhibitionGroups) {
       stage.dataset.playback = scene ? "playing" : "static";
       reelState = scene?.hasEnding ? "film" : scene ? "ambient" : "static";
       scene?.start();
+      dissolve.reveal();
       schedule();
     }
     function failed() {
@@ -136,6 +139,7 @@ export function start(exhibitionGroups) {
       if (gate) gate.failed();
       else {
         reelState = "static";
+        dissolve.reveal();
         schedule();
       }
     }
@@ -164,6 +168,9 @@ export function start(exhibitionGroups) {
       try { await poster.decode(); ready(); } catch { failed(); }
       return;
     }
+    const stillReady = firstFrame && prepared?.state !== "ready"
+      ? firstFrame.decode().then(() => { if (active()) dissolve.reveal(); }).catch(() => {})
+      : null;
     if (!slot) slot = new FilmSlot(w, stage);
     else if (slot.state !== "failed") {
       if (stage.moveBefore) stage.moveBefore(slot.host, null);
@@ -181,7 +188,7 @@ export function start(exhibitionGroups) {
       return;
     }
     // On a cold selection, present the time-zero still before WebGL setup.
-    if (firstFrame) await firstFrame.decode().catch(() => {});
+    await stillReady;
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     if (active()) slot.prepare();
   }
@@ -202,15 +209,15 @@ export function start(exhibitionGroups) {
   function change(delta) {
     const next = following(delta);
     if (next === current) return;
-    const prev = current,
-      hero = document.querySelector(".hero");
+    const hero = app.querySelector(".hero");
     const prepared = standby?.work === next ? standby : null;
     if (prepared) standby = null;
-    teardown();
+    if (dissolve.retain(hero.querySelector(".stage"), cleanup)) cleanup = () => {};
+    teardown(true);
     selected = next.id;
     current = next;
     theme(next);
-    updateHero(hero, prev, next, mode === "static");
+    updateHero(hero, next);
     if (route === "home")
       history.replaceState(history.state, "", `#home/${next.id}`);
     document.title = "Dearscape｜" + next.title;

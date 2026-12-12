@@ -60,6 +60,15 @@ async function run() {
     await page.locator(".next").click();
     const oldCoast = page.locator(".old-frame");
     assert.equal(await oldCoast.evaluate(el => getComputedStyle(el).backgroundPositionX), "60%");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowLeft");
+    await page.waitForFunction(() => !document.querySelector(".old-frame"));
+    assert.equal(await page.locator(".hero .stage").count(), 1);
+    assert.equal(await page.locator(".stage").getAttribute("data-landscape"), "camp");
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await page.keyboard.press("ArrowLeft");
+    assert.equal(await page.locator(".old-frame").count(), 0);
+    await page.emulateMedia({reducedMotion:"no-preference"});
     for (const selector of [".next", '.scene-dot[data-scene="5"]']) {
       const control = page.locator(selector);
       await control.click();
@@ -106,9 +115,23 @@ async function checkContinuousReel(page) {
   await page.waitForTimeout(8500);
   assert.equal(await stage.getAttribute("data-landscape"), "candle");
   assert.equal(await nextVideo.evaluate(v => v.currentTime), 0);
+  const blend = page.evaluate(() => new Promise(resolve => {
+    const canvas = document.querySelector(".stage canvas");
+    const deadline = performance.now() + 15000;
+    function sample() {
+      const outgoing = canvas.closest(".old-frame");
+      const video = document.querySelector(".stage video");
+      const alpha = outgoing && Number(getComputedStyle(outgoing).opacity);
+      if (alpha > 0 && alpha < 1 && video && !video.paused) resolve(true);
+      else if (performance.now() > deadline) resolve(false);
+      else requestAnimationFrame(sample);
+    }
+    sample();
+  }));
   releaseVideo();
   await page.waitForFunction(v => document.querySelector(".stage video") === v && !v.paused && v.currentTime > 0, buffered);
-  assert.equal(await page.locator(".old-frame").count(), 0);
+  assert.ok(await blend, "The outgoing live canvas should dissolve over the playing film");
+  await page.waitForFunction(() => !document.querySelector(".old-frame"));
   for (const key of ["camp", "case", "winter"]) {
     const selector = '.film-slot[data-work="' + key + '"] canvas';
     const backstage = page.locator(".hero > " + selector);

@@ -90,7 +90,7 @@ button {
   background-position: 50% 50%;
   z-index: -4;
 }
-.stage canvas {
+:is(.stage, .old-frame) canvas {
   position: relative;
   width: 100%;
   height: 100%;
@@ -106,7 +106,7 @@ button {
 .hero > .film-slot {
   visibility: hidden;
 }
-.stage video {
+:is(.stage, .old-frame) video {
   position: relative;
   width: 100%;
   height: 100%;
@@ -118,7 +118,7 @@ button {
   inset: 0;
   visibility: hidden;
 }
-.stage[data-show-frame] .first-frame { visibility: visible; }
+:is(.stage, .old-frame)[data-show-frame] .first-frame { visibility: visible; }
 .first-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hero:has(.stage[data-show-frame][data-playback="preparing"]) .display-mode {
   position: relative;
@@ -138,8 +138,13 @@ button {
   .hero:has(.stage[data-show-frame][data-playback="preparing"]) .display-mode::after { animation: none; }
 }
 .old-frame {
-  z-index: -3;
-  animation: leave 0.6s ease-out forwards;
+  z-index: -1;
+}
+.old-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--outgoing-veil);
 }
 .veil {
   z-index: -2;
@@ -801,11 +806,6 @@ dialog p {
   to {
     opacity: 1;
     transform: none;
-  }
-}
-@keyframes leave {
-  to {
-    opacity: 0;
   }
 }
 @media (max-width: 750px) {
