@@ -1,7 +1,7 @@
 import { featured as works } from "../../works/catalog.js";
 import { Exhibition, deckMarkup } from "../features/gallery/deck.js";
 import { roomKeys } from "../features/gallery/config.js";
-import { hero, updateHero } from "../features/home/hero.js";
+import { hero, prepareFirstFrame, updateHero } from "../features/home/hero.js";
 import { entrance, preferredMode, saveMode } from "../features/home/entrance.js";
 import {
   draft,
@@ -98,6 +98,9 @@ export function start(exhibitionGroups) {
   async function watch(w) {
     const token = epoch;
     const stage = app.querySelector(".hero .stage");
+    const firstFrame = prepareFirstFrame(stage, w);
+    const showing3d = mode === "3d" && w.moving;
+    stage.toggleAttribute("data-show-frame", showing3d);
     delete stage.dataset.shot;
     const loading = new AbortController();
     let scene, timeout;
@@ -120,6 +123,7 @@ export function start(exhibitionGroups) {
     function failed() {
       if (!active()) return;
       cleanup();
+      stage.removeAttribute("data-show-frame");
       stage.dataset.playback = "static";
       if (gate) gate.failed();
       else {
@@ -138,10 +142,11 @@ export function start(exhibitionGroups) {
     }
     timeout = setTimeout(failed, 45000);
     try {
-      // Give the entrance a paint before initialization allocates the scene.
+      // Commit the still to screen before WebGL setup can occupy the main thread.
+      if (showing3d && firstFrame) await firstFrame.decode().catch(() => {});
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       if (!active()) return;
-      if (mode === "3d" && w.moving) {
+      if (showing3d) {
         const mod = await w.loadScene();
         if (!active()) return;
         const prepared = await mod.prepareScene(stage, w, {
@@ -165,7 +170,11 @@ export function start(exhibitionGroups) {
       clearTimeout(timeout);
       stage.dataset.playback = "ready";
       if (gate) gate.ready();
-      else play();
+      else if (scene) {
+        // Present the live time-zero frame before starting its clock.
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        play();
+      } else play();
     } catch { failed(); }
   }
   function showSection(index) {

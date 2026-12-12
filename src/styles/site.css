@@ -91,11 +91,36 @@ button {
   z-index: -4;
 }
 .stage canvas {
+  position: relative;
   width: 100%;
   height: 100%;
   display: block;
   opacity: 0;
   transition: opacity 0.35s;
+}
+.first-frame {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.stage[data-show-frame] .first-frame { visibility: visible; }
+.first-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hero:has(.stage[data-show-frame][data-playback="preparing"]) .display-mode {
+  position: relative;
+}
+.hero:has(.stage[data-show-frame][data-playback="preparing"]) .display-mode::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 1px solid transparent;
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: scene-wait 1.2s linear infinite;
+  pointer-events: none;
+}
+@keyframes scene-wait { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+  .hero:has(.stage[data-show-frame][data-playback="preparing"]) .display-mode::after { animation: none; }
 }
 .old-frame {
   z-index: -3;

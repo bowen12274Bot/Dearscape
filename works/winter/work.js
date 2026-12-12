@@ -1,5 +1,7 @@
 import poster from "./assets/poster.webp";
 import cover from "./assets/cover.webp";
+import wideFrame from "./assets/first-frame-wide.webp";
+import portraitFrame from "./assets/first-frame-portrait.webp";
 
 export default {
   id: 1,
@@ -13,6 +15,7 @@ export default {
   accent: "#f5be98",
   pigments: ["#263245", "#485571", "#b0b9cd", "#b68c7a"],
   moving: true,
+  firstFrame: { wide: wideFrame, portrait: portraitFrame },
   loadScene: () => import("./scene.js"),
   art: poster,
   cover,

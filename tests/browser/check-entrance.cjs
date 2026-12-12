@@ -69,12 +69,44 @@ async function run() {
     await page.reload();
     await page.locator(".opening-enter:enabled").click();
     assert.equal(await stage.getAttribute("data-playback"), "static");
+    let allowModel;
+    const slowModel = new Promise(resolve => { allowModel = resolve; });
+    await page.route("**/assets/viaduct.glb", async route => {
+      await slowModel;
+      await route.continue();
+    });
+    const toggle = page.locator(".display-mode");
+    const frame = stage.locator(".first-frame img");
+    const clip = { x: 10, y: 75, width: 290, height: 120 };
+    const illustration = await page.screenshot({clip});
+    const requested = page.waitForRequest("**/assets/viaduct.glb");
+    await toggle.click();
+    await requested;
+    assert(await frame.isVisible());
+    assert.equal(await stage.locator("canvas").count(), 0);
+    assert.equal(await stage.getAttribute("data-playback"), "preparing");
+    assert.notDeepEqual(await page.screenshot({clip}), illustration);
+    assert.match(await frame.evaluate(img => img.currentSrc), /first-frame-wide/);
+    await page.setViewportSize({width:390,height:844});
+    await page.waitForFunction(() => {
+      const img = document.querySelector(".first-frame img");
+      return img.complete && img.naturalWidth && img.currentSrc.includes("first-frame-portrait");
+    });
+    await page.screenshot({path:"test-results/entrance/waiting-for-3d.jpg"});
+    await toggle.click();
+    allowModel();
+    await page.waitForFunction(() => document.querySelector(".stage").dataset.playback === "static");
+    assert(await frame.isHidden());
+    assert.equal(await stage.locator("canvas").count(), 0);
     await page.locator(".display-mode").click();
     await page.waitForFunction(() => document.querySelector(".stage")?.dataset.playback === "playing");
+    assert.equal(await stage.getAttribute("data-shot"), first);
+    await page.screenshot({path:"test-results/entrance/playing-after-switch.jpg"});
     await page.locator(".display-mode").click();
     assert.equal(await stage.locator("canvas").count(), 0);
     assert.deepEqual(errors, []);
     console.log("PASS failed model, retry, persistent static selection and live mode switch");
+    console.log("PASS visible opening frame before model delivery, responsive portrait framing and cancellation");
   } finally { await browser.close(); }
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });
