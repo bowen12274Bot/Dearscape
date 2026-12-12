@@ -1,4 +1,4 @@
-import { esc, icon, stamp, mark, header, stage } from "../../app/markup.js";
+import { esc, icon, mark, header, stage } from "../../app/markup.js";
 const drafts = new Map();
 const draft = (w) => {
   if (!drafts.has(w.id))
@@ -7,6 +7,7 @@ const draft = (w) => {
       from: "遠方的朋友",
       message: w.wish,
       email: "",
+      showFooter: true,
     });
   return drafts.get(w.id);
 };
@@ -19,14 +20,18 @@ function recipientUrl(w, data) {
   return `#view/${w.id}?${p}`;
 }
 function stationary(w, data) {
-  return `<article class="letter" aria-label="收件者靜態賀卡"><div class="still"><img src="${w.art}" alt="${w.title}靜態場景"><div class="still-title"><i>${w.en}</i><h2>${w.title}</h2></div>${stamp(w)}</div><div class="writing"><span class="to" data-out="to">${esc(data.to)}</span><p data-out="message">${esc(data.message)}</p><span class="from" data-out="from">${esc(data.from)}</span></div><footer><span>Dearscape</span><small>Correspondence Nº ${w.num}</small></footer></article>`;
+  return `<article class="letter" aria-label="${esc(w.title)}明信片">
+    <div class="still"><img src="${w.art}" alt="${esc(w.title)}靜態場景"></div>
+    <div class="writing"><span class="to" data-out="to">${esc(data.to)}</span><p data-out="message">${esc(data.message)}</p><span class="from" data-out="from">${esc(data.from)}</span></div>
+    <footer${data.showFooter ? "" : " hidden"}><span>Dearscape</span><small>Correspondence Nº ${w.num}</small></footer>
+  </article>`;
 }
 function field(key, label, value, options = "") {
   return `<label>${label}<input name="${key}" value="${esc(value)}" ${options}></label>`;
 }
 function sheet(w, editing) {
   const data = draft(w);
-  return `<div class="desk">${header("風景目錄")}<div class="workspace"><div class="paper-wrap">${stationary(w, data)}${editing ? "" : `<div class="mail-links"><a href="${esc(recipientUrl(w, data))}">${icon("play", 15)} 欣賞動態賀卡</a><a href="#home">前往 Dearscape ${icon("open", 13)}</a></div>`}</div><section class="notes">${mark(w)}<p class="english">${editing ? "Your inscription" : "The correspondence"}</p><h1>${editing ? "寫下祝福" : "靜態郵件範例"}</h1>${editing ? `<form id="edit-form">${field("email", "收件者 Email", data.email, 'type="email" required maxlength="254" placeholder="name@example.com" autocomplete="off"')}${field("to", "收件人稱呼", data.to, 'maxlength="40" required')}<label>祝福文字<textarea name="message" maxlength="180" required>${esc(data.message)}</textarea></label>${field("from", "署名", data.from, 'maxlength="40" required')}<button class="primary" type="submit">預覽模擬寄送 ${icon("right", 16)}</button><a class="quiet" href="#mail/${w.id}">返回賀卡範例</a></form>` : `<p class="prose">收件人打開郵件時，會先看到這張靜態賀卡，也能循連結走進動態風景。</p><a class="primary" href="#edit/${w.id}">選用這張賀卡 ${icon("right", 16)}</a><a class="quiet" href="#index">回目錄挑選</a>`}</section></div></div>`;
+  return `<div class="desk">${header("風景目錄")}<div class="workspace"><div class="paper-wrap">${stationary(w, data)}${editing ? "" : `<div class="mail-links"><a href="${esc(recipientUrl(w, data))}">${icon("play", 15)} 欣賞動態賀卡</a><a href="#home">前往 Dearscape ${icon("open", 13)}</a></div>`}</div><section class="notes">${mark(w)}<p class="english">${editing ? "Your inscription" : "The correspondence"}</p><h1>${editing ? "寫下祝福" : "靜態郵件範例"}</h1>${editing ? `<form id="edit-form">${field("email", "收件者 Email", data.email, 'type="email" required maxlength="254" placeholder="name@example.com" autocomplete="off"')}${field("to", "收件人稱呼", data.to, 'maxlength="40" required')}<label>祝福文字<textarea name="message" maxlength="180" required>${esc(data.message)}</textarea></label>${field("from", "署名", data.from, 'maxlength="40" required')}<label class="footer-option"><input type="checkbox" name="showFooter" ${data.showFooter ? "checked" : ""}>顯示底部落款（Dearscape 與作品編號）</label><button class="primary" type="submit">預覽模擬寄送 ${icon("right", 16)}</button><a class="quiet" href="#mail/${w.id}">返回賀卡範例</a></form>` : `<p class="prose">收件人打開郵件時，會先看到這張靜態賀卡，也能循連結走進動態風景。</p><a class="primary" href="#edit/${w.id}">選用這張賀卡 ${icon("right", 16)}</a><a class="quiet" href="#index">回目錄挑選</a>`}</section></div></div>`;
 }
 function confirmDialog(app, current) {
   const data = draft(current);
@@ -38,8 +43,9 @@ function confirmDialog(app, current) {
 }
 function presentation(w, q) {
   const d = {};
-  for (const [k, v] of Object.entries(draft(w)))
-    d[k] = (q.get(k) ?? v).slice(0, k === "message" ? 180 : 40);
+  const defaults = draft(w);
+  for (const k of ["to", "from", "message"])
+    d[k] = (q.get(k) ?? defaults[k]).slice(0, k === "message" ? 180 : 40);
   return `<section class="hero recipient">${stage(w)}${header("返回首頁")}<div class="caption">${mark(w)}<p class="dedication">${esc(d.to)}</p><h1>${w.title}</h1><p class="wish">${esc(d.message)}</p><div class="signature">— ${esc(d.from)}</div><a class="enter" href="#home">挑選一張自己的賀卡 ${icon("open", 14)}</a></div></section>`;
 }
 

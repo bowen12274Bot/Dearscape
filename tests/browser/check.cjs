@@ -368,7 +368,7 @@ async function run() {
         await fig(106).click();
         await p.locator(".letter").waitFor();
         assert.match(p.url(), /#mail\/106$/);
-        assert.match(await p.locator(".still-title h2").innerText(), /測試 06/);
+        assert.match(await p.locator(".still img").getAttribute("alt"), /測試 06/);
       }
     }
     ok(

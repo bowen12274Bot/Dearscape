@@ -22,8 +22,6 @@ const icon = (key, size = 20) =>
 const star = `<svg class="crest" viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3"><path d="M18 2c1 11 5 15 16 16-11 1-15 5-16 16C17 23 13 19 2 18 13 17 17 13 18 2Z"/><path d="m7 7 5 5m12 12 5 5m0-22-5 5M7 29l5-5"/></g></svg>`;
 const logo = () =>
   `<a class="brand" href="#home" aria-label="Dearscape 首頁">${star}Dearscape</a>`;
-const stamp = (w) =>
-  `<span class="stamp" aria-hidden="true"><span>${star}<small>DS · ${w.num}</small></span></span>`;
 const mark = (w) =>
   `<span class="record">No. ${w.num}<i></i>${w.occasion}</span>`;
 const header = (back = "") =>
@@ -31,4 +29,4 @@ const header = (back = "") =>
 const stage = (w) =>
   `<div class="stage" data-landscape="${w.key}" style="background-image:url('${w.art}')" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>`;
 
-export { esc, icon, logo, star as crest, stamp, mark, header, stage };
+export { esc, icon, logo, star as crest, mark, header, stage };

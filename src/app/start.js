@@ -368,6 +368,11 @@ export function start(exhibitionGroups) {
   app.addEventListener("input", (e) => {
     if (e.target.form?.id !== "edit-form") return;
     const k = e.target.name;
+    if (k === "showFooter") {
+      draft(current).showFooter = e.target.checked;
+      app.querySelector(".letter footer").hidden = !e.target.checked;
+      return;
+    }
     draft(current)[k] = e.target.value;
     const out = app.querySelector(`[data-out="${k}"]`);
     if (out) out.textContent = e.target.value;

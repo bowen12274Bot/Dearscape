@@ -211,8 +211,7 @@ header {
   margin: 13px 0 3px;
   text-shadow: 0 2px 17px #0914273b;
 }
-.english,
-.still-title i {
+.english {
   font-family: var(--latin);
   font-style: italic;
   font-weight: 400;
@@ -324,14 +323,17 @@ header {
   animation: develop 0.55s ease-out both;
 }
 .letter {
-  background: color-mix(in srgb, var(--ink) 19%, #fcf5ee);
-  color: #272b3a;
+  background: color-mix(in srgb, var(--ink) 4%, #fff8ef);
+  color: var(--ink);
   box-shadow: 0 20px 55px #0d142344;
   overflow: hidden;
 }
+.day .letter {
+  color: var(--text);
+}
 .still {
   position: relative;
-  aspect-ratio: 2.2;
+  aspect-ratio: 1.6;
   isolation: isolate;
   color: #fff9ed;
   background: var(--ink);
@@ -342,57 +344,8 @@ header {
   object-fit: cover;
   display: block;
 }
-.still:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(28deg, #09182cc9, transparent 60%);
-}
-.still-title,
-.stamp {
-  position: absolute;
-  z-index: 1;
-}
-.still-title {
-  bottom: 8%;
-  left: 5%;
-}
-.still-title i {
-  font-size: clamp(16px, 1.8vw, 26px);
-  letter-spacing: -0.035em;
-}
-.still-title h2 {
-  font-size: clamp(30px, 3.8vw, 60px);
-  line-height: 1.12;
-}
-.stamp {
-  right: 5%;
-  top: 10%;
-  width: 50px;
-  height: 60px;
-  display: grid;
-  place-items: center;
-  background: #f7e8c8;
-  color: #413b4c;
-  mask:
-    linear-gradient(#000 0 0) center/calc(100% - 5px) calc(100% - 5px) no-repeat,
-    radial-gradient(circle, #000 65%, transparent 70%) -1px -1px/7px 7px;
-}
-.stamp > span {
-  width: 76%;
-  height: 78%;
-  border: 1px solid #675c5b;
-  display: grid;
-  place-items: center;
-}
-.stamp small {
-  font: 9px Georgia;
-}
-.stamp .crest {
-  width: 22px;
-  height: 22px;
-}
 .writing {
+  text-align: left;
   padding: clamp(19px, 2.7vw, 40px) 6%;
   font-family: var(--serif);
   white-space: pre-wrap;
@@ -424,6 +377,23 @@ header {
 }
 .letter footer small {
   font: italic 13px var(--latin);
+}
+.letter footer[hidden] {
+  display: none;
+}
+.notes .footer-option {
+  display: flex;
+  gap: .6em;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.notes .footer-option input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
 }
 .mail-links {
   display: flex;
@@ -644,13 +614,6 @@ dialog p {
     gap: 27px;
     padding: 30px 5%;
   }
-  .still {
-    aspect-ratio: 1.85;
-  }
-  .stamp {
-    width: 37px;
-    height: 46px;
-  }
   .notes .english {
     margin-top: 9px;
   }
@@ -699,11 +662,6 @@ dialog p {
   }
 }
 
-.stamp small {
-  white-space: nowrap;
-  font-size: 8px;
-  line-height: 1;
-}
 h1[tabindex="-1"]:focus {
   outline: none;
 }
