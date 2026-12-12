@@ -3,6 +3,7 @@ import { Exhibition, deckMarkup } from "../features/gallery/deck.js";
 import { roomKeys } from "../features/gallery/config.js";
 import { hero, prepareFirstFrame, updateHero } from "../features/home/hero.js";
 import { entrance, preferredMode, saveMode } from "../features/home/entrance.js";
+import { FilmSlot } from "../features/home/film-slot.js";
 import {
   draft,
   sheet,
@@ -34,7 +35,7 @@ export function start(exhibitionGroups) {
     heroVisible = true,
     hold = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let mode = preferredMode(), entered = false, gate = null;
-  let reelState = "preparing";
+  let reelState = "preparing", standby = null, preloadTimer = 0;
   function displayMode() {
     const button = app.querySelector(".display-mode");
     if (!button) return;
@@ -49,6 +50,9 @@ export function start(exhibitionGroups) {
   }
   function teardown() {
     epoch++;
+    clearTimeout(preloadTimer);
+    standby?.dispose();
+    standby = null;
     gate?.close();
     gate = null;
     reelState = "preparing";
@@ -67,27 +71,32 @@ export function start(exhibitionGroups) {
       /* Poster is available independently of WebGL. */
     }
   }
-  function schedule(waitingForControls = false) {
+  function following(delta = 1) {
+    const index = works.findIndex(w => w.id === selected);
+    return works[(index + delta + works.length) % works.length];
+  }
+  function preloadNext() {
+    if (standby || mode !== "3d") return;
+    const work = following();
+    if (!work.moving) return;
+    // Allow the current film to paint before preparing the next renderer.
+    preloadTimer = setTimeout(() => {
+      standby = new FilmSlot(work, app.querySelector(".hero"));
+      standby.onChange = () => { if (reelState === "ended") schedule(); };
+      standby.prepare();
+    }, reelState === "ended" ? 0 : 200);
+  }
+  function schedule() {
     clearTimeout(timer);
+    clearTimeout(preloadTimer);
     if (route !== "home" || !heroVisible || !entered || hold || document.hidden ||
-        reelState === "preparing" || reelState === "film") return;
-    timer = setTimeout(
-      () => {
-        const focused = document.activeElement;
-        const dock = app.querySelector(".scene-dock");
-        const hovering =
-          matchMedia("(hover:hover)").matches && dock?.matches(":hover");
-        if (
-          hovering ||
-          (focused?.closest(".hero") &&
-            focused.matches("a,button") &&
-            !focused.matches(".hold,.display-mode"))
-        )
-          schedule(true);
-        else change(1);
-      },
-      reelState === "ended" ? (waitingForControls ? 800 : 100) : (reelState === "ambient" ? 19000 : 8500),
-    );
+        reelState === "preparing") return;
+    preloadNext();
+    if (reelState === "film") return;
+    if (reelState === "ended" && mode === "3d" && following().moving &&
+        (!standby || standby.state === "preparing")) return;
+    const delay = reelState === "ended" ? 0 : reelState === "ambient" ? 19000 : 8500;
+    timer = setTimeout(() => change(1), delay);
   }
   function switchMode(next) {
     mode = next;
@@ -95,26 +104,25 @@ export function start(exhibitionGroups) {
     teardown();
     watch(current);
   }
-  async function watch(w) {
+  async function watch(w, prepared = null) {
     const token = epoch;
     const stage = app.querySelector(".hero .stage");
     const firstFrame = prepareFirstFrame(stage, w);
     const showing3d = mode === "3d" && w.moving;
     stage.toggleAttribute("data-show-frame", showing3d);
     delete stage.dataset.shot;
-    const loading = new AbortController();
-    let scene, timeout;
-    const active = () => token === epoch && !loading.signal.aborted;
+    let slot = prepared, timeout;
+    const active = () => token === epoch;
     cleanup = () => {
       clearTimeout(timeout);
-      loading.abort();
-      scene?.dispose();
+      slot?.dispose();
     };
     function play() {
       if (!active()) return;
       entered = true;
       gate?.close();
       gate = null;
+      const scene = slot?.scene;
       stage.dataset.playback = scene ? "playing" : "static";
       reelState = scene?.hasEnding ? "film" : scene ? "ambient" : "static";
       scene?.start();
@@ -122,7 +130,7 @@ export function start(exhibitionGroups) {
     }
     function failed() {
       if (!active()) return;
-      cleanup();
+      clearTimeout(timeout);
       stage.removeAttribute("data-show-frame");
       stage.dataset.playback = "static";
       if (gate) gate.failed();
@@ -130,6 +138,15 @@ export function start(exhibitionGroups) {
         reelState = "static";
         schedule();
       }
+    }
+    function ready() {
+      if (!active()) return;
+      if (slot?.state === "failed") { failed(); return; }
+      clearTimeout(timeout);
+      stage.dataset.playback = "ready";
+      if (slot?.shot) stage.dataset.shot = slot.shot;
+      if (gate) gate.ready();
+      else play();
     }
     displayMode();
     stage.dataset.playback = "preparing";
@@ -140,42 +157,33 @@ export function start(exhibitionGroups) {
         usePoster() { switchMode("static"); },
       });
     }
-    timeout = setTimeout(failed, 45000);
-    try {
-      // Commit the still to screen before WebGL setup can occupy the main thread.
-      if (showing3d && firstFrame) await firstFrame.decode().catch(() => {});
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    if (!showing3d) {
+      timeout = setTimeout(failed, 45000);
+      const poster = new Image();
+      poster.src = w.art;
+      try { await poster.decode(); ready(); } catch { failed(); }
+      return;
+    }
+    if (!slot) slot = new FilmSlot(w, stage);
+    else if (slot.state !== "failed") {
+      if (stage.moveBefore) stage.moveBefore(slot.host, null);
+      else stage.append(slot.host);
+    }
+    slot.onShot = name => { if (active()) stage.dataset.shot = name; };
+    slot.onEnded = () => {
       if (!active()) return;
-      if (showing3d) {
-        const mod = await w.loadScene();
-        if (!active()) return;
-        const prepared = await mod.prepareScene(stage, w, {
-          signal: loading.signal,
-          onUnavailable: failed,
-          onShotChange(name) { if (active()) stage.dataset.shot = name; },
-          onEnded() {
-            if (!active()) return;
-            reelState = "ended";
-            schedule();
-          },
-        });
-        if (!active()) { prepared.dispose(); return; }
-        scene = prepared;
-      } else {
-        const poster = new Image();
-        poster.src = w.art;
-        await poster.decode();
-      }
-      if (!active()) return;
-      clearTimeout(timeout);
-      stage.dataset.playback = "ready";
-      if (gate) gate.ready();
-      else if (scene) {
-        // Present the live time-zero frame before starting its clock.
-        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        play();
-      } else play();
-    } catch { failed(); }
+      reelState = "ended";
+      schedule();
+    };
+    slot.onChange = ready;
+    if (prepared) {
+      if (slot.state !== "preparing") ready();
+      return;
+    }
+    // On a cold selection, present the time-zero still before WebGL setup.
+    if (firstFrame) await firstFrame.decode().catch(() => {});
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    if (active()) slot.prepare();
   }
   function showSection(index) {
     teardown();
@@ -192,23 +200,21 @@ export function start(exhibitionGroups) {
       (heroVisible ? current.title : exhibitionGroups[index - 1].label);
   }
   function change(delta) {
-    const next =
-      works[
-        (works.findIndex((w) => w.id === selected) + delta + works.length) %
-          works.length
-      ];
+    const next = following(delta);
     if (next === current) return;
     const prev = current,
       hero = document.querySelector(".hero");
+    const prepared = standby?.work === next ? standby : null;
+    if (prepared) standby = null;
     teardown();
     selected = next.id;
     current = next;
     theme(next);
-    updateHero(hero, prev, next);
+    updateHero(hero, prev, next, mode === "static");
     if (route === "home")
       history.replaceState(history.state, "", `#home/${next.id}`);
     document.title = "Dearscape｜" + next.title;
-    watch(next);
+    watch(next, prepared);
   }
   function selectWork(id) {
     const at = works.findIndex((w) => w.id === id);
@@ -338,7 +344,6 @@ export function start(exhibitionGroups) {
   app.addEventListener("click", (e) => {
     const dot = e.target.closest(".scene-dot");
     if (dot) {
-      setHold(true);
       selectWork(Number(dot.dataset.scene));
       return;
     }
@@ -346,7 +351,6 @@ export function start(exhibitionGroups) {
     if (button) {
       const act = button.dataset.act;
       if (act === "next" || act === "prev") {
-        setHold(true);
         change(act === "next" ? 1 : -1);
       }
       if (act === "hold") setHold(!hold);
@@ -396,7 +400,6 @@ export function start(exhibitionGroups) {
     }
     if (["ArrowRight", "ArrowLeft"].includes(e.key) && heroVisible) {
       e.preventDefault();
-      setHold(true);
       change(e.key === "ArrowRight" ? 1 : -1);
     }
   });

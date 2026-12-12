@@ -56,6 +56,7 @@ async function run() {
         await checkFraming(page);
       }
     }
+    await page.locator(".display-mode").click();
     await page.locator(".next").click();
     const oldCoast = page.locator(".old-frame");
     assert.equal(await oldCoast.evaluate(el => getComputedStyle(el).backgroundPositionX), "60%");
@@ -72,8 +73,62 @@ async function run() {
       assert.equal(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), "solid");
     }
     console.log("PASS hero control focus after fullscreen and Tab");
+    await checkContinuousReel(page);
   } finally {
     await browser.close();
   }
+}
+
+async function checkContinuousReel(page) {
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.setViewportSize({width: 560, height: 360});
+  let releaseVideo;
+  const held = new Promise(resolve => { releaseVideo = resolve; });
+  await page.route(/coast-wide[^/]*\.mp4/, async route => {
+    await held;
+    await route.continue();
+  });
+  await page.locator(".display-mode").click();
+  await page.keyboard.press("ArrowLeft");
+  await page.locator(".prev").click();
+  await page.locator(".next").click();
+  const dot = page.locator('.scene-dot[data-scene="4"]');
+  await dot.click();
+  await dot.focus();
+  await dot.hover();
+  const stage = page.locator(".hero .stage");
+  await page.locator('.stage[data-landscape="candle"][data-playback="playing"]').waitFor({timeout:60000});
+  const nextVideo = page.locator(".hero > .film-slot video");
+  await nextVideo.waitFor({state:"attached"});
+  const buffered = await nextVideo.elementHandle();
+  // The seven-second candle scene ends while the next request is still held.
+  await page.waitForTimeout(8500);
+  assert.equal(await stage.getAttribute("data-landscape"), "candle");
+  assert.equal(await nextVideo.evaluate(v => v.currentTime), 0);
+  releaseVideo();
+  await page.waitForFunction(v => document.querySelector(".stage video") === v && !v.paused && v.currentTime > 0, buffered);
+  assert.equal(await page.locator(".old-frame").count(), 0);
+  for (const key of ["camp", "case", "winter"]) {
+    const selector = '.film-slot[data-work="' + key + '"] canvas';
+    const backstage = page.locator(".hero > " + selector);
+    await backstage.waitFor({state:"attached", timeout:60000});
+    const canvas = await backstage.elementHandle();
+    await page.waitForFunction(el => document.querySelector(".stage canvas") === el, canvas, {timeout:90000});
+    assert.equal(await stage.getAttribute("data-playback"), "playing");
+    assert.equal(await stage.getAttribute("data-landscape"), key);
+    console.log("PASS automatically promoted prepared renderer", key);
+  }
+  await page.locator(".hold").click();
+  await page.locator('.scene-dot[data-scene="4"]').click();
+  await page.locator('.stage[data-landscape="candle"][data-playback="playing"]').waitFor({timeout:60000});
+  await page.waitForTimeout(8500);
+  assert.equal(await stage.getAttribute("data-landscape"), "candle");
+  await page.locator(".hold").click();
+  await page.locator('.stage[data-landscape="coast"][data-playback="playing"]').waitFor({timeout:60000});
+  await page.locator(".display-mode").click();
+  assert.equal(await page.locator(".hero .film-slot").count(), 0);
+  assert.deepEqual(errors, []);
+  console.log("PASS manual selection, slow preload, natural endings, wraparound, explicit pause and cleanup");
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });

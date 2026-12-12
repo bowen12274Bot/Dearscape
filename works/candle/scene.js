@@ -267,7 +267,7 @@ async function createScene(host, { signal, onEnded, onUnavailable, autoplay }) {
     });
     scene.add(pedestal);
     if (!reduceMotion()) {
-      hero?.classList.add("candle-playing");
+      if (autoplay || recipient) hero?.classList.add("candle-playing");
       if (waiting) {
         hero.classList.add("candle-sealed");
         trigger = document.createElement("button");
@@ -288,7 +288,7 @@ async function createScene(host, { signal, onEnded, onUnavailable, autoplay }) {
     }
     resize();
     draw();
-    return { start() { paused = false; sync(); }, dispose, hasEnding: true };
+    return { start() { hero?.classList.add("candle-playing"); paused = false; sync(); }, dispose, hasEnding: true };
   } catch (error) {
     dispose();
     throw error;

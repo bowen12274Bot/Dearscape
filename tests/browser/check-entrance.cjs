@@ -32,6 +32,7 @@ async function run() {
       window.seenShots = [document.querySelector(".stage").dataset.shot];
       new MutationObserver(records => {
         for (const record of records) {
+          if (record.target.dataset.landscape !== "winter") continue;
           const shot = record.target.dataset.shot;
           if (shot && shot !== window.seenShots.at(-1)) window.seenShots.push(shot);
         }

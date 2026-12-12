@@ -31,7 +31,7 @@ export function hero(w, works, hold) {
   return `${stage(w)}${header()}<button class="arrow prev" data-act="prev" aria-label="上一件作品">${icon("left")}</button><button class="arrow next" data-act="next" aria-label="下一件作品">${icon("right")}</button><div class="caption" aria-live="off">${mark(w)}<h1>${w.title}</h1><div class="english">${w.en}</div><a class="enter" href="#mail/${w.id}">${icon("mail", 17)} 展開這張賀卡 ${icon("open", 14)}</a></div>${reel(w, works, hold)}`;
 }
 
-export function updateHero(hero, prev, next) {
+export function updateHero(hero, prev, next, posterTransition) {
   const dotFocused = document.activeElement?.matches(".scene-dot");
   const stage = hero.querySelector(".stage");
   stage.dataset.landscape = next.key;
@@ -47,6 +47,7 @@ export function updateHero(hero, prev, next) {
     if (active && dotFocused) dot.focus({ preventScroll: true });
   });
   hero.querySelector(".old-frame")?.remove();
+  if (!posterTransition) return;
   const fade = document.createElement("div");
   fade.className = "old-frame";
   fade.dataset.landscape = prev.key;

@@ -98,6 +98,14 @@ button {
   opacity: 0;
   transition: opacity 0.35s;
 }
+.film-slot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hero > .film-slot {
+  visibility: hidden;
+}
 .stage video {
   position: relative;
   width: 100%;
@@ -264,6 +272,7 @@ header {
   color: #f3fff1;
 }
 .arrow {
+  z-index: 1;
   position: absolute;
   top: 47%;
   width: 46px;
