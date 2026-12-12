@@ -23,7 +23,7 @@ const logo = () =>
 const stamp = (w) =>
   `<span class="stamp" aria-hidden="true"><span>${star}<small>DS · ${w.num}</small></span></span>`;
 const mark = (w) =>
-  `<span class="record">No. ${w.num}<i></i>${w.occasion}${w.moving ? "" : " · 構圖色稿"}</span>`;
+  `<span class="record">No. ${w.num}<i></i>${w.occasion}</span>`;
 const header = (back = "") =>
   `<header>${logo()}${back ? `<a class="toplink" href="${back === "風景目錄" ? "#index" : "#home"}">${icon("left", 15)} ${back}</a>` : ""}</header>`;
 const stage = (w) =>
