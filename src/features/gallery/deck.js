@@ -33,10 +33,7 @@ export class Exhibition {
       "focus-lift": -S.focusLift + "px",
       "shadow-alpha": S.shadowOpacity,
       "glow-alpha": S.glowOpacity,
-      "eye-size": S.eyeSize + "px",
-      "eye-alpha": S.eyeOpacity,
-      "eye-reveal-ms": S.eyeRevealMs + "ms",
-      "eye-bottom": S.eyeBottom + "%",
+      "rail-control-size": S.railControlSize + "px",
       "mist-blur": S.mistBlur + "px",
       "fog-saturation": S.fogSaturation,
     }))
@@ -51,6 +48,13 @@ export class Exhibition {
       ...opts,
       passive: false,
     });
+    const hover = (event, target) => {
+      if (event.pointerType !== "mouse" || !this.rail) return;
+      const link = target instanceof Element ? target.closest(".art-piece") : null;
+      this.rail.hover(this.rail.el.contains(link) ? link : null);
+    };
+    root.addEventListener("pointerover", (e) => hover(e, e.target), opts);
+    root.addEventListener("pointerout", (e) => hover(e, e.relatedTarget), opts);
     root.addEventListener("pointerdown", (e) => this.down(e), opts);
     root.addEventListener("focusin", (e) => {
       if (e.target !== this.pointerFocusedCover) this.clearPointerFocus();
@@ -65,7 +69,6 @@ export class Exhibition {
         ) {
           this.touch.moved = true;
           this.releaseCover();
-          this.lastTap = null;
         }
       },
       opts,
@@ -76,7 +79,6 @@ export class Exhibition {
       () => {
         this.releaseCover();
         this.touch = null;
-        this.lastTap = null;
         this.blockClick = true;
       },
       opts,
@@ -85,17 +87,6 @@ export class Exhibition {
       ...opts,
       capture: true,
     });
-    root.addEventListener(
-      "dblclick",
-      (e) => {
-        const fig = e.target.closest(".art-piece");
-        if (fig && !e.target.closest(".eye") && !this.blockClick) {
-          e.preventDefault();
-          this.open(fig);
-        }
-      },
-      opts,
-    );
   }
   set(index, initial = false) {
     index = Math.max(0, Math.min(this.rooms.length - 1, index));
@@ -119,7 +110,6 @@ export class Exhibition {
     this.rails[this.section - 1]?.stop();
     const previous = this.section;
     this.section = index;
-    this.lastTap = null;
     this.root.dataset.active = index;
     this.rooms.forEach((room, i) => {
       room.inert = i !== index;
@@ -172,7 +162,7 @@ export class Exhibition {
   }
   down(e) {
     this.clearPointerFocus();
-    const coverButton = e.target.closest(".pin-art");
+    const coverButton = e.target.closest(".art-piece");
     if (coverButton && e.isPrimary && e.button === 0) {
       this.pointerFocusedCover = coverButton;
       coverButton.setAttribute("data-pointer-focus", "");
@@ -181,7 +171,6 @@ export class Exhibition {
     this.blockClick = false;
     if (!e.isPrimary) {
       this.touch = null;
-      this.lastTap = null;
       this.blockClick = true;
       return;
     }
@@ -190,12 +179,10 @@ export class Exhibition {
       x: e.clientX,
       y: e.clientY,
       moved: false,
-      work: e.target.closest(".art-piece")?.dataset.work,
     };
-    if (e.pointerType === "touch" && e.target.closest(".pin-art, figcaption")) {
-      const cover = e.target.closest(".art-piece");
-      this.touch.pressedCover = cover;
-      cover.setAttribute("data-pressed", "");
+    if (e.pointerType === "touch" && coverButton) {
+      this.touch.pressedCover = coverButton;
+      coverButton.setAttribute("data-pressed", "");
     }
   }
   releaseCover() {
@@ -216,7 +203,6 @@ export class Exhibition {
     const dx = e.clientX - g.x,
       dy = e.clientY - g.y;
     if (g.moved || Math.hypot(dx, dy) > S.tapTravel) {
-      this.lastTap = null;
       this.blockClick = true;
       const x = Math.abs(dx),
         y = Math.abs(dy);
@@ -226,29 +212,6 @@ export class Exhibition {
         this.step("x", -Math.sign(dx));
       return;
     }
-    if (e.pointerType !== "touch") return;
-    const fig = e.target.closest(".art-piece");
-    if (!fig || fig.dataset.work !== g.work || e.target.closest(".eye")) {
-      this.lastTap = null;
-      return;
-    }
-    const now = performance.now(),
-      last = this.lastTap;
-    if (
-      last &&
-      last.work === g.work &&
-      now - last.time <= S.doubleTapMs &&
-      Math.hypot(e.clientX - last.x, e.clientY - last.y) <= S.doubleTapDistance
-    ) {
-      this.lastTap = null;
-      this.blockClick = true;
-      this.open(fig);
-    } else
-      this.lastTap = { work: g.work, x: e.clientX, y: e.clientY, time: now };
-  }
-  open(fig) {
-    if (this.section && fig.closest(".room") === this.rooms[this.section])
-      location.hash = "mail/" + fig.dataset.work;
   }
   click(e) {
     if (this.blockClick && e.detail) {
@@ -261,8 +224,6 @@ export class Exhibition {
       this.rail?.move(Number(arrow.dataset.shift));
       return;
     }
-    const fig = e.target.closest(".art-piece");
-    if (fig && !e.target.closest(".eye")) this.rail?.pin(fig);
   }
   key(e) {
     // Browser shortcuts such as F11 can change :focus-visible without moving focus.

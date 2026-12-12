@@ -38,7 +38,7 @@ try {
   await page.reload();
   assert.equal(await page.locator('.wish').innerText(), '靜態子路徑測試');
   await page.goto(url + '#index/travel');
-  const images = page.locator('.room[data-side="here"] [aria-hidden="false"] .pin-art img');
+  const images = page.locator('.room[data-side="here"] [aria-hidden="false"] .art-object img');
   await images.first().waitFor();
   assert.equal(await images.count(), 3);
   await images.evaluateAll(nodes => Promise.all(nodes.map(img => img.decode())));

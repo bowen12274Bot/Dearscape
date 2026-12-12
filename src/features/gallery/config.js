@@ -21,10 +21,7 @@ export const settings = {
   focusLift: 5,
   shadowOpacity: 0.27,
   glowOpacity: 0.72,
-  eyeSize: 46,
-  eyeOpacity: 0.32,
-  eyeRevealMs: 560,
-  eyeBottom: 14,
+  railControlSize: 46,
   fogSaturation: 0.72,
   mistBlur: 22,
   wheelThreshold: 30,
@@ -32,7 +29,5 @@ export const settings = {
   swipePixels: 42,
   axisRatio: 1.14,
   tapTravel: 10,
-  doubleTapMs: 320,
-  doubleTapDistance: 28,
 };
 export const roomKeys = ["festivals", "birthday", "travel"];

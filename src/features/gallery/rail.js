@@ -2,9 +2,6 @@ import { Fog } from "./fog.js";
 import { settings as S } from "./config.js";
 
 const wrap = (i, n) => ((i % n) + n) % n;
-const eye =
-  '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="2.9"/></svg>';
-
 export class Gallery {
   constructor(section, items, memory) {
     this.el = section;
@@ -24,7 +21,6 @@ export class Gallery {
     this.width = width;
     this.height = height;
     cancelAnimationFrame(this.frame);
-    this.enteringPin = null;
     this.position = this.target = this.anchor;
 
     const phone = width < S.tabletWidth;
@@ -86,52 +82,53 @@ export class Gallery {
   }
   card(slot) {
     const work = this.items[wrap(slot, this.items.length)];
-    const fig = document.createElement("figure");
-    fig.className = "art-piece";
-    fig.dataset.work = work.id;
-    fig.dataset.slot = slot;
-    fig.innerHTML = `<div class="art-object"><button type="button" class="pin-art" aria-label="聚焦${work.title}" aria-pressed="false"><img src="${work.cover}" alt="${work.title}" draggable="false"></button><a class="eye" href="#mail/${work.id}" aria-label="預覽${work.title}">${eye}</a></div>
-  <figcaption><span>${work.title}</span><i lang="en">${work.en}</i></figcaption>`;
-    this.track.append(fig);
-    return fig;
+    const link = document.createElement("a");
+    link.className = "art-piece";
+    link.href = "#mail/" + work.id;
+    link.draggable = false;
+    link.dataset.work = work.id;
+    link.dataset.slot = slot;
+    link.setAttribute("aria-label", `預覽${work.title}`);
+    link.innerHTML = `<span class="art-object"><img src="${work.cover}" alt="" draggable="false"></span>
+      <span class="art-caption"><span>${work.title}</span><i lang="en">${work.en}</i></span>`;
+    this.track.append(link);
+    return link;
   }
-  resolve(anchor) {
-    const visible = Array.from(
-      { length: this.slots },
-      (_, i) => this.items[wrap(anchor + i, this.items.length)].id,
-    );
-    const m = this.memory;
-    if (visible.includes(this.enteringPin)) this.enteringPin = null;
-    if (!visible.includes(m.pinned) && this.enteringPin !== m.pinned)
-      m.pinned = null;
-    m.start = wrap(anchor, this.items.length);
-    this.visible = visible;
-    const focus = m.pinned ?? visible[0];
-    this.el.dataset.visible = visible.join(",");
-    this.el.dataset.mode = m.pinned === null ? "auto" : "pinned";
-    if (this.focus !== focus) {
+  hover(link) {
+    if (this.hovered === link) return;
+    this.hovered = link;
+    this.resolveFocus();
+  }
+  resolveFocus() {
+    // Prefer the left middle cover when two covers are equally central.
+    const centerSlot = this.anchor + Math.floor((this.slots - 1) / 2);
+    const featured = this.hovered ?? this.nodes.get(centerSlot);
+    const focus = Number(featured.dataset.work);
+    this.el.dataset.mode = this.hovered ? "hover" : "auto";
+    if (focus !== this.focus) {
       this.focus = focus;
-      this.el.dataset.focus = focus;
       const work = this.items.find((item) => item.id === focus);
-      const colors = work.pigments;
-      this.fog.set(colors);
+      this.fog.set(work.pigments);
+      this.el.dataset.focus = focus;
       this.el.dataset.pigment = work.key;
     }
+    for (const node of this.nodes.values())
+      node.dataset.focused = String(node === featured);
   }
   update() {
     const anchor = Math.floor(this.position + S.visibilityStep);
-    // Resolve every crossed resting window, including when the browser skipped a frame.
-    while (this.anchor !== anchor) {
-      this.anchor += Math.sign(anchor - this.anchor);
-      this.resolve(this.anchor);
-    }
-    this.resolve(anchor);
+    this.anchor = anchor;
+    this.memory.start = wrap(anchor, this.items.length);
+    const visible = Array.from({ length: this.slots }, (_, i) =>
+      this.items[wrap(anchor + i, this.items.length)].id);
+    this.el.dataset.visible = visible.join(",");
     const first = this.loop ? Math.floor(this.position) - 1 : 0;
     const last = this.loop
       ? Math.ceil(this.position) + this.slots
       : this.slots - 1;
     for (const [slot, node] of this.nodes)
       if (slot < first || slot > last) {
+        if (node === this.hovered) this.hovered = null;
         node.remove();
         this.nodes.delete(slot);
       }
@@ -141,22 +138,16 @@ export class Gallery {
         node = this.card(slot);
         this.nodes.set(slot, node);
       }
-      const id = Number(node.dataset.work);
       const logical = slot >= anchor && slot < anchor + this.slots;
       const offset = this.padding + (slot - this.position) * this.step;
       node.style.transform = `translate3d(${offset}px,0,0)`;
-      node.dataset.focused = String(id === this.focus);
       node.setAttribute("aria-hidden", String(!logical));
-      node.querySelector(".pin-art").tabIndex = logical ? 0 : -1;
-      node
-        .querySelector(".pin-art")
-        .setAttribute("aria-pressed", String(this.memory.pinned === id));
-      node.querySelector(".eye").tabIndex = logical ? 0 : -1;
+      node.tabIndex = logical ? 0 : -1;
     }
+    this.resolveFocus();
   }
   move(direction) {
     if (!this.loop) return;
-    this.enteringPin = null;
     this.slide(this.target + direction);
   }
   slide(target) {
@@ -176,18 +167,8 @@ export class Gallery {
     };
     tick(at);
   }
-  pin(figure) {
-    const id = Number(figure.dataset.work);
-    this.memory.pinned = id;
-    this.enteringPin = null;
-    if (!this.visible.includes(id)) {
-      // Keep a tapped edge pinned while it travels into a settled slot.
-      this.enteringPin = id;
-      this.slide(Number(figure.dataset.slot));
-    } else this.update();
-  }
   stop() {
-    this.enteringPin = null;
+    this.hovered = null;
     cancelAnimationFrame(this.frame);
     this.position = this.target = this.anchor;
     this.update();

@@ -18,7 +18,7 @@ export function start(exhibitionGroups) {
       w,
     ]),
   );
-  const memory = exhibitionGroups.map(() => ({ start: 0, pinned: null }));
+  const memory = exhibitionGroups.map(() => ({ start: 0 }));
   let deck = null,
     lastRoom = 1;
 

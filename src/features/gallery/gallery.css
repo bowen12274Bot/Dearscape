@@ -122,10 +122,12 @@ body.in-exhibition {
   left: 0;
   top: 0;
   width: var(--plate-width);
+  touch-action: pinch-zoom;
   margin: 0;
   will-change: transform;
 }
 .art-object {
+  display: block;
   position: relative;
   aspect-ratio: 2/3;
   box-shadow:
@@ -154,15 +156,14 @@ body.in-exhibition {
     0 17px 27px -7px #1017255e,
     0 2px 5px #1116;
 }
-.pin-art {
-  display: block;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  outline-offset: 4px;
-  touch-action: pinch-zoom;
+.art-piece:focus-visible {
+  outline: none;
 }
-.pin-art img {
+.art-piece:focus-visible:not([data-pointer-focus]) .art-object {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.art-object img {
   display: block;
   width: 100%;
   height: 100%;
@@ -170,92 +171,46 @@ body.in-exhibition {
   user-select: none;
   -webkit-user-drag: none;
 }
-.pin-art[data-pointer-focus]:focus-visible {
-  outline: none;
-}
-.art-piece figcaption {
+.art-caption {
+  display: block;
   padding: 14px 1px 0;
   text-align: left;
   line-height: 1.15;
   text-shadow: 0 1px 6px #1114;
   cursor: pointer;
 }
-.art-piece figcaption span {
+.art-caption span {
   display: block;
   font:
     400 clamp(21px, 2vw, 32px) / 1.2 "Dearscape Inscription Study B1.1",
     var(--serif);
 }
-.art-piece figcaption i {
+.art-caption i {
   display: block;
   margin-top: 3px;
   opacity: 0.89;
   font: italic clamp(15px, 1.4vw, 22px) / 1.15 var(--latin);
 }
-.eye,
-.rail-arrow {
-  width: var(--eye-size);
-  height: var(--eye-size);
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: #fffaf0;
-}
-.eye {
-  position: absolute;
-  left: 50%;
-  bottom: var(--eye-bottom);
-  background: rgb(19 27 35 / var(--eye-alpha));
-  border: 1px solid rgb(255 250 240 / 32%);
-  backdrop-filter: blur(5px);
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, 4px);
-  transition:
-    opacity 170ms ease-out,
-    transform 170ms ease-out,
-    background-color 150ms,
-    border-color 150ms;
-}
-.art-object:has(:focus-visible:not([data-pointer-focus])) .eye {
-  opacity: 1;
-  transform: translate(-50%, 0);
-  pointer-events: auto;
-}
 @media (hover: hover) and (pointer: fine) {
   .art-piece:hover .art-object {
     translate: 0 -2px;
   }
-  .art-piece:has(.pin-art:active, figcaption:active) .art-object {
+  .art-piece:active .art-object {
     translate: 0 2px;
     transition-duration: var(--focus-ms), 70ms, var(--focus-ms);
-  }
-  .art-object:hover .eye {
-    opacity: 0.78;
-    pointer-events: auto;
-    transform: translate(-50%, 0);
-    transition-duration: var(--eye-reveal-ms), var(--eye-reveal-ms), 150ms, 150ms;
-  }
-  .art-object .eye:is(:hover, :focus-visible) {
-    opacity: 1;
-    border-color: rgb(255 250 240 / 72%);
-    background-color: rgb(19 27 35 / 56%);
-    transition-duration: 150ms;
   }
 }
 .art-piece[data-pressed] .art-object {
   translate: 0 2px;
   transition-duration: var(--focus-ms), 70ms, var(--focus-ms);
 }
-.eye:active svg {
-  transform: scale(0.92);
-}
-@media (hover: none), (pointer: coarse) {
-  .eye {
-    display: none;
-  }
-}
 .rail-arrow {
+  width: var(--rail-control-size);
+  height: var(--rail-control-size);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fffaf0;
   position: relative;
   flex: none;
   margin: 0 8px 70px;
@@ -311,16 +266,16 @@ body.in-exhibition {
   .room-name h2 {
     font-size: 25px;
   }
-  .art-piece figcaption {
+  .art-caption {
     padding-top: 7px;
   }
   .gallery-track {
     height: calc(var(--plate-width) * 1.5 + 46px);
   }
-  .art-piece figcaption span {
+  .art-caption span {
     font-size: 18px;
   }
-  .art-piece figcaption i {
+  .art-caption i {
     font-size: 13px;
   }
   .gallery-window {
@@ -330,8 +285,7 @@ body.in-exhibition {
 @media (prefers-reduced-motion: reduce) {
   .exhibition .room,
   .art-object,
-  .art-object::after,
-  .eye {
+  .art-object::after {
     transition: none !important;
   }
   .art-piece .art-object {

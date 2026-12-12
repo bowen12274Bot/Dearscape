@@ -34,7 +34,7 @@ async function checkCovers(page, section) {
       return ctx.getImageData(0, 0, 12, 12).data;
     }
     const errors = [
-      ...room.querySelectorAll('[aria-hidden="false"] .pin-art img'),
+      ...room.querySelectorAll('[aria-hidden="false"] .art-object img'),
     ].map((img) => {
       const box = img.getBoundingClientRect();
       if (!img.naturalWidth || box.width < 20) return Infinity;
@@ -127,7 +127,7 @@ async function run() {
     releaseBirthday();
     await page.waitForFunction(
       () =>
-        document.querySelector('[data-work="4"] .pin-art img').naturalWidth > 0,
+        document.querySelector('[data-work="4"] .art-object img').naturalWidth > 0,
     );
     await page.waitForTimeout(700);
     await checkCovers(page, 1);
@@ -145,7 +145,7 @@ async function run() {
         await page.waitForTimeout(750);
         if (
           !(await page
-            .locator('[data-work="6"] .pin-art img')
+            .locator('[data-work="6"] .art-object img')
             .first()
             .evaluate((img) => img.complete))
         ) {

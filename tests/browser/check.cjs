@@ -106,7 +106,7 @@ async function run() {
     await p.locator(".scene-dots").hover();
     await p.locator(".descend").click();
     await room(1);
-    await state([1, 2, 3], 1);
+    await state([1, 2, 3], 2);
     assert.equal(await p.locator(".gallery-room .folio").count(), 0);
     await shot("02-festivals");
     let count = await p.evaluate(() => drawCount);
@@ -116,73 +116,33 @@ async function run() {
     ok("A1/F1 · hero, dots, both arrows, explore, WebGL drawn then released");
     const cover = await fig(1).locator(".art-object").boundingBox();
     assert(Math.abs(cover.width / cover.height - 2 / 3) < 0.002);
-    const unhovered = fig(3).locator(".eye");
-    assert.equal(
-      await unhovered.evaluate((e) => getComputedStyle(e).opacity),
-      "0",
-    );
-    await fig(3).locator(".pin-art").hover();
-    await p.waitForFunction(
-      (el) => Number(getComputedStyle(el).opacity) === 0.78,
-      await unhovered.elementHandle(),
-      { timeout: 2500 },
-    );
-    await state([1, 2, 3], 1);
-    const hoveredArt = await fig(3).locator(".art-object").elementHandle();
-    assert.equal(await hoveredArt.evaluate((el) => getComputedStyle(el).translate), "0px -2px");
-    await p.mouse.down();
-    await p.waitForFunction((el) => getComputedStyle(el).translate === "0px 2px", hoveredArt);
-    await p.mouse.up();
-    await state([1, 2, 3], 3, "pinned");
-    assert.match(p.url(), /#index/);
-    await p.mouse.move(2, 2);
-    await p.waitForFunction(
-      (el) => getComputedStyle(el).opacity === "0",
-      await unhovered.elementHandle(),
-      { timeout: 2500 },
-    );
-    await shot("02-festivals-pinned");
-    assert.equal(await hoveredArt.evaluate((el) => getComputedStyle(el, "::after").opacity), "1");
-    assert.equal(await fig(1).locator(".art-object").evaluate((el) => getComputedStyle(el, "::after").opacity), "0");
-    const selectedButton = fig(3).locator(".pin-art");
-    async function checkPointerSelection(fullscreen) {
-      assert.equal(await p.evaluate(() => !!document.fullscreenElement), fullscreen);
-      assert.equal(await selectedButton.evaluate((el) => document.activeElement === el), true);
-      assert.equal(await selectedButton.evaluate((el) => getComputedStyle(el).outlineStyle), "none");
-      assert.equal(await hoveredArt.evaluate((el) => getComputedStyle(el, "::after").opacity), "1");
-      assert.equal(await unhovered.evaluate((el) => getComputedStyle(el).pointerEvents), "none");
-      await state([1, 2, 3], 3, "pinned");
-    }
+    assert.equal(await active().locator(".eye").count(), 0);
+    await fig(3).hover();
+    await state([1, 2, 3], 3, "hover");
+    assert.equal(await active().getAttribute("data-pigment"), "lantern");
+    await p.mouse.move(3, 3);
+    await state([1, 2, 3], 2);
     await p.keyboard.press("F11");
     await p.evaluate(() => document.documentElement.requestFullscreen());
-    await checkPointerSelection(true);
     await p.evaluate(() => document.exitFullscreen());
-    await p.keyboard.press("Escape");
-    await checkPointerSelection(false);
+    await state([1, 2, 3], 2);
+    await fig(2).focus();
     await p.keyboard.press("Tab");
-    assert.equal(await unhovered.evaluate((el) => document.activeElement === el), true);
-    await p.keyboard.press("Shift+Tab");
-    assert.equal(await selectedButton.evaluate((el) =>
-      document.activeElement === el && getComputedStyle(el).outlineStyle === "solid"), true);
-    ok("Fullscreen round trip retains the pointer selection border; Tab restores the keyboard focus ring");
-    await fig(2).locator(".pin-art").hover();
-    await fig(2).locator(".eye").hover();
-    await p.waitForFunction((el) => getComputedStyle(el).opacity === "1", await fig(2).locator(".eye").elementHandle());
-    await p.screenshot({ path: path.join(dest, "02-festivals-eye.jpg"), quality: 90 });
-    await fig(2).locator(".eye").click();
+    assert.equal(await fig(3).evaluate(el => el === document.activeElement), true);
+    await p.keyboard.press("Enter");
     await p.locator(".letter").waitFor();
-    assert.match(p.url(), /#mail\/2$/);
+    assert.match(p.url(), /#mail\/3$/);
     await p.goBack();
     await room(1);
-    await state([1, 2, 3], 3, "pinned");
-    await fig(1).locator(".pin-art").dblclick();
-    await p.locator(".letter").waitFor();
-    assert.match(p.url(), /#mail\/1$/);
-    await p.goBack();
-    await room(1);
-    ok(
-      "D1–6 · eye hover/leave/hover on eye, single pin, eye destination, double-click and one-step Back",
-    );
+    await state([1, 2, 3], 2);
+    for (const [id, target] of [[1, ".art-object"], [2, ".art-caption"]]) {
+      await fig(id).locator(target).click();
+      await p.locator(".letter").waitFor();
+      assert(p.url().endsWith("#mail/" + id));
+      await p.goBack();
+      await room(1);
+    }
+    ok("Center fallback, hover and leave, fullscreen, keyboard, cover and caption preview");
     await p.mouse.move(720, 420);
     await Promise.all(
       Array.from({ length: 14 }, (_, n) =>
@@ -233,36 +193,25 @@ async function run() {
       url + "tests/fixtures/gallery.html?galleryTest=5#index/festivals",
     );
     await room(1);
-    await state([101, 102, 103], 101);
-    await next();
-    await state([102, 103, 104], 102);
-    await fig(104).locator(".pin-art").click();
-    await state([102, 103, 104], 104, "pinned");
-    const before = await active().evaluate((el) => el.dataset.pigment);
-    const sameNode = await fig(104).elementHandle();
-    await next();
-    await state([103, 104, 105], 104, "pinned");
-    await next();
-    await state([104, 105, 101], 104, "pinned");
-    assert(
-      await sameNode.evaluate(
-        (el) => el.isConnected && el.dataset.work === "104",
-      ),
-    );
-    assert.equal(await active().evaluate((el) => el.dataset.pigment), before);
-    await shot("05-wrap-pinned");
-    await next();
-    await state([105, 101, 102], 105);
-    await next();
-    await state([101, 102, 103], 101);
-    await next();
-    await state([102, 103, 104], 102);
-    ok(
-      "C1–8 · specified five-work sequence, pinned node survives seam, unpins on exit and stays auto on re-entry",
-    );
+    await p.mouse.move(3, 3);
+    await state([101, 102, 103], 102);
+    for (const ids of [[102,103,104], [103,104,105], [104,105,101],
+                        [105,101,102], [101,102,103], [102,103,104]]) {
+      await next();
+      await state(ids, ids[1]);
+    }
+    await fig(104).hover();
+    await state([102,103,104], 104, "hover");
+    await next(); // The same pointer is now over the new rightmost cover.
+    await state([103,104,105], 105, "hover");
+    await p.mouse.move(3, 3);
+    await state([103,104,105], 104);
+    await p.keyboard.press("ArrowLeft");
+    await sleep(550);
+    ok("Center follows the loop seam and returns after hovering a moving rail");
     await p.locator('.room[data-side="here"] [data-shift="-1"]').click();
     await sleep(550);
-    await state([101, 102, 103], 101);
+    await state([101, 102, 103], 102);
     // Sample a real actor through the backward wrap. All displayed frames must be monotone with three covers across the track.
     const measure = p.evaluate(
       () =>
@@ -303,7 +252,7 @@ async function run() {
     );
     await p.keyboard.press("ArrowLeft");
     const samples = await measure;
-    await state([105, 101, 102], 105);
+    await state([105, 101, 102], 101);
     assert(samples.length >= 4);
     assert(samples.every((s, i) => i === 0 || s[0] >= samples[i - 1][0] - 0.6));
     assert(samples.at(-1)[0] - samples[0][0] > 100);
@@ -319,23 +268,23 @@ async function run() {
     ])
       await p.keyboard.press(key);
     await sleep(650);
-    await state([102, 103, 104], 102);
+    await state([102, 103, 104], 103);
     await p.mouse.wheel(105, 0);
     await sleep(570);
-    await state([103, 104, 105], 103);
+    await state([103, 104, 105], 104);
     await room(1);
     ok(
       "B5–7/F3 · directional wrap sampled across frames, rapid retarget, horizontal wheel isolated",
     );
-    await fig(104).locator(".pin-art").click();
+    await fig(103).hover();
     await sleep(120);
     const opacity = await active()
       .locator(".atmosphere canvas")
       .last()
       .evaluate((el) => Number(getComputedStyle(el).opacity));
     assert(opacity > 0 && opacity < 1);
-    await fig(105).locator(".pin-art").click();
-    await state([103, 104, 105], 105, "pinned");
+    await fig(105).hover();
+    await state([103, 104, 105], 105, "hover");
     await active()
       .locator(".atmosphere canvas")
       .last()
@@ -349,7 +298,7 @@ async function run() {
       1,
     );
     ok(
-      "C9–10 · interpolated fog colors interrupted by second pin and settled on latest work",
+      "C9–10 · interpolated fog colors interrupted by another hovered cover and settled on latest work",
     );
     for (const n of [1, 2, 3, 10]) {
       await p.goto(
@@ -391,7 +340,7 @@ async function run() {
         const initialListeners = await listeners();
         for (let i = 0; i < 12; i++) await p.keyboard.press("ArrowRight");
         await sleep(620);
-        await state([103, 104, 105], 103);
+        await state([103, 104, 105], 104);
         for (let i = 0; i < 10; i++) {
           await p.keyboard.press("ArrowDown");
           await p.keyboard.press("ArrowUp");
@@ -409,14 +358,14 @@ async function run() {
         await cdp.detach();
         await p.keyboard.press("ArrowRight");
         await sleep(600);
-        await state([104, 105, 106], 104);
+        await state([104, 105, 106], 105);
         await p.setViewportSize({ width: 800, height: 680 });
         await state([104, 105], 104);
         await p.setViewportSize({ width: 390, height: 844 });
         await state([104], 104);
         await p.setViewportSize({ width: 1440, height: 900 });
-        await state([104, 105, 106], 104);
-        await fig(106).locator(".pin-art").dblclick();
+        await state([104, 105, 106], 105);
+        await fig(106).click();
         await p.locator(".letter").waitFor();
         assert.match(p.url(), /#mail\/106$/);
         assert.match(await p.locator(".still-title h2").innerText(), /測試 06/);
@@ -468,7 +417,10 @@ async function run() {
     await touch("touchStart", [[mobileBox.x + mobileBox.width / 2, mobileBox.y + mobileBox.height / 2]]);
     await m.waitForFunction((el) => getComputedStyle(el).translate === "0px 2px", mobileCover, { timeout: 2000 });
     await touch("touchEnd", []);
-    await state([1], 1, "pinned", m);
+    await m.locator(".letter").waitFor();
+    assert(m.url().endsWith("#mail/1"));
+    await m.goBack();
+    await room(1, m);
     await swipe(275, 400, 85, 422);
     await state([2], 2, "auto", m);
     await room(1, m);
@@ -480,11 +432,9 @@ async function run() {
     await swipe(180, 600, 153, 225);
     await room(3, m);
     await shot("07-mobile-travel", m);
-    const art = await fig(5, m).locator(".pin-art").boundingBox(),
+    const art = await fig(5, m).locator(".art-object").boundingBox(),
       x = Math.round(art.x + art.width / 2),
       y = Math.round(art.y + art.height / 2);
-    await m.touchscreen.tap(x, y);
-    await sleep(75);
     await m.touchscreen.tap(x, y);
     await m.locator(".letter").waitFor();
     assert.match(m.url(), /#mail\/5$/);
@@ -500,7 +450,7 @@ async function run() {
       true,
     );
     ok(
-      "E1–6 · touch input, eye absent, single/double tap, horizontal wrap, diagonal axis separation, vertical reverse, scale=1 after double tap",
+      "E1–6 · touch input, eye absent, single tap preview, horizontal wrap, diagonal axis separation, vertical reverse, scale=1 after tap",
     );
     await touch("touchStart", [
       [150, 370],
