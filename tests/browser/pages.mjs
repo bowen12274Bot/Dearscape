@@ -31,8 +31,7 @@ try {
     await page.screenshot({path:'test-results/pages/home-' + id + '.jpg'});
   }
   await page.keyboard.press('5');
-  await page.locator('.letter').waitFor();
-  await page.locator('.primary').click();
+  await page.waitForURL('**/#edit/5');
   await page.locator('[name="message"]').fill('靜態子路徑測試');
   await page.locator('#edit-form .primary').click();
   await page.locator('[name="email"]').fill('prototype@example.org');

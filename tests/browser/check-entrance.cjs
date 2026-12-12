@@ -17,13 +17,19 @@ async function run() {
     });
     await page.goto(url, {waitUntil:"domcontentloaded"});
     const button = page.locator(".opening-enter");
+    const skip = page.getByRole("button", {name:"這次先看靜態圖片"});
+    const staticStage = page.locator('.hero .stage[data-playback="static"]');
     await button.waitFor();
     assert(await button.isDisabled());
     await page.mouse.click(30, 30);
     await page.keyboard.press("2");
     await page.mouse.wheel(0, 200);
     assert.equal(await page.locator(".exhibition").getAttribute("data-active"), "0");
+    await skip.click();
+    await staticStage.waitFor();
+    assert.equal(await page.locator(".entrance, .film-slot").count(), 0);
     release();
+    await page.reload({waitUntil:"domcontentloaded"});
     await page.locator('.entrance[data-state="ready"]').waitFor({timeout:60000});
     const stage = page.locator(".hero .stage");
     const first = await stage.getAttribute("data-shot");
@@ -39,6 +45,7 @@ async function run() {
       }).observe(document.querySelector(".stage"), {attributes:true,attributeFilter:["data-shot"]});
     });
     mkdirSync("test-results/entrance", {recursive:true});
+    assert(await skip.isVisible());
     await page.screenshot({path:"test-results/entrance/ready.jpg"});
     await page.waitForTimeout(7000); // Longer than the opening shot.
     assert.equal(await stage.getAttribute("data-shot"), first);
@@ -62,14 +69,14 @@ async function run() {
     await page.locator('.entrance[data-state="error"]').waitFor();
     await page.locator("[data-retry]").click();
     await page.locator('.entrance[data-state="error"]').waitFor();
-    await page.locator("[data-static]").click();
-    await page.locator(".opening-enter:enabled").click();
-    assert.equal(await stage.getAttribute("data-playback"), "static");
+    await skip.click();
+    await staticStage.waitFor();
     assert.equal(await stage.locator("canvas").count(), 0);
     await page.unroute("**/assets/viaduct.glb");
     await page.reload();
-    await page.locator(".opening-enter:enabled").click();
-    assert.equal(await stage.getAttribute("data-playback"), "static");
+    await page.locator('.entrance[data-state="ready"]').waitFor({timeout:60000});
+    await skip.click();
+    await staticStage.waitFor();
     let allowModel;
     const slowModel = new Promise(resolve => { allowModel = resolve; });
     await page.route("**/assets/viaduct.glb", async route => {
@@ -105,6 +112,12 @@ async function run() {
     await page.screenshot({path:"test-results/entrance/playing-after-switch.jpg"});
     await page.locator(".display-mode").click();
     assert.equal(await stage.locator("canvas").count(), 0);
+    await page.reload();
+    await staticStage.waitFor();
+    assert.equal(await page.locator(".entrance, .film-slot, .first-frame").count(), 0);
+    await toggle.click();
+    await page.reload({waitUntil:"domcontentloaded"});
+    await page.locator(".entrance[open]").waitFor();
     assert.deepEqual(errors, []);
     console.log("PASS failed model, retry, persistent static selection and live mode switch");
     console.log("PASS visible opening frame before model delivery, responsive portrait framing and cancellation");

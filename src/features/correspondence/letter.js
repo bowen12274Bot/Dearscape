@@ -57,7 +57,13 @@ function presentation(w, q) {
   const defaults = draft(w);
   for (const k of ["to", "from", "message"])
     d[k] = (q.get(k) ?? defaults[k]).slice(0, k === "message" ? 180 : 40);
-  return `<section class="hero recipient">${stage(w)}${header("返回首頁")}<div class="caption">${mark(w)}<p class="dedication">${esc(d.to)}</p><h1>${w.title}</h1><p class="wish">${esc(d.message)}</p><div class="signature">— ${esc(d.from)}</div><a class="enter" href="#home">挑選一張自己的賀卡 ${icon("open", 14)}</a></div></section>`;
+  return `<section class="hero recipient">${stage(w)}${header("返回首頁")}
+    <div class="caption">${mark(w)}
+      <h1 class="dedication">${esc(d.to)}</h1>
+      <p class="wish">${esc(d.message)}</p>
+      <div class="signature">— ${esc(d.from)}</div>
+      <a class="enter" href="#home">也試試看製作自己的賀卡 ${icon("open", 14)}</a>
+    </div></section>`;
 }
 
 export { draft, recipientUrl, sheet, presentation };

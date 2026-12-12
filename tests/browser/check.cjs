@@ -184,10 +184,12 @@ async function run() {
       await p.goto(url + "#home/1");
       await room(0);
       await p.keyboard.press(String(n));
-      await p.locator(".letter").waitFor();
-      assert.match(p.url(), new RegExp("#mail/" + n + "$"));
+      await p.locator("#edit-form").waitFor();
+      assert.match(p.url(), new RegExp("#edit/" + n + "$"));
+      await p.locator("#edit-form .quiet").click();
+      await p.waitForURL("**/#home/1");
     }
-    ok("D7 · all seven original numeric destinations");
+    ok("D7 · all seven number keys open the editor and return to the original work");
     await p.goto(
       url + "tests/fixtures/gallery.html?galleryTest=5#index/festivals",
     );

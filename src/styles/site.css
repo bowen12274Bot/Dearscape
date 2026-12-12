@@ -757,7 +757,7 @@ dialog p {
   max-width: min(640px, 80vw);
   bottom: 12vh;
 }
-.dedication,
+.recipient .caption .dedication,
 .signature {
   font: 22px var(--serif);
   margin: 15px 0;

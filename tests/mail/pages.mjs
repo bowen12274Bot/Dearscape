@@ -67,7 +67,11 @@ try {
   await recipient.route("**/*", route => route.request().url().startsWith(root) ? route.continue() : route.abort());
   await recipient.goto(root + link.hash);
   assert.equal(await recipient.locator(".recipient .wish").textContent(), message);
-  assert.equal(await recipient.locator(".recipient h1").textContent(), "萬家燈火");
+  assert.equal(await recipient.locator(".recipient h1").textContent(), qs.get("to"));
+  assert.equal(await recipient.locator(".recipient .signature").textContent(), "— " + qs.get("from"));
+  assert.equal(await recipient.locator(".recipient .caption").getByText("萬家燈火", { exact: true }).count(), 0);
+  await recipient.getByRole("link", { name: "也試試看製作自己的賀卡" }).click();
+  await recipient.waitForURL(/#home(?:\/\d+)?$/);
   await recipient.close();
 
   await page.locator("#edit").click();

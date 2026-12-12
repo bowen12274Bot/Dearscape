@@ -100,17 +100,17 @@ export function start(exhibitionGroups) {
     const delay = reelState === "ended" ? 0 : reelState === "ambient" ? 19000 : 8500;
     timer = setTimeout(() => change(1), delay);
   }
-  function switchMode(next) {
+  function switchMode(next, remember = true) {
     mode = next;
-    saveMode(mode);
+    if (remember) saveMode(mode);
     teardown();
     watch(current);
   }
   async function watch(w, prepared = null) {
     const token = epoch;
     const stage = app.querySelector(".hero .stage");
-    const firstFrame = prepareFirstFrame(stage, w);
     const showing3d = mode === "3d" && w.moving;
+    const firstFrame = showing3d && prepareFirstFrame(stage, w);
     stage.toggleAttribute("data-show-frame", showing3d);
     delete stage.dataset.shot;
     let slot = prepared, timeout;
@@ -154,14 +154,15 @@ export function start(exhibitionGroups) {
     }
     displayMode();
     stage.dataset.playback = "preparing";
-    if (!entered) {
-      gate = entrance(w, mode, {
+    if (!entered && showing3d) {
+      gate = entrance(w, {
         enter: play,
         retry() { teardown(); watch(w); },
-        usePoster() { switchMode("static"); },
+        usePoster() { switchMode("static", false); },
       });
     }
     if (!showing3d) {
+      entered = true;
       timeout = setTimeout(failed, 45000);
       const poster = new Image();
       poster.src = w.art;
@@ -290,7 +291,7 @@ export function start(exhibitionGroups) {
       document.body.classList.remove("in-exhibition");
       current = byId(Number(id));
       theme(current);
-      document.title = "Dearscape｜" + current.title;
+      document.title = route === "view" ? "Dearscape｜給你的賀卡" : "Dearscape｜" + current.title;
       app.innerHTML =
         route === "view"
           ? presentation(current, new URLSearchParams(query))
@@ -399,7 +400,7 @@ export function start(exhibitionGroups) {
     if (deck?.key(e)) return;
     if (heroVisible && /^[1-7]$/.test(e.key)) {
       e.preventDefault();
-      location.hash = `mail/${e.key}`;
+      location.hash = `edit/${e.key}`;
     }
   });
   window.addEventListener("hashchange", navigate);
