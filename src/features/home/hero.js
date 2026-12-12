@@ -14,7 +14,9 @@ export function hero(w, works, hold) {
 
 export function updateHero(hero, prev, next) {
   const dotFocused = document.activeElement?.matches(".scene-dot");
-  hero.querySelector(".stage").style.backgroundImage = `url("${next.art}")`;
+  const stage = hero.querySelector(".stage");
+  stage.dataset.landscape = next.key;
+  stage.style.backgroundImage = `url("${next.art}")`;
   hero.querySelector(".record").outerHTML = mark(next);
   hero.querySelector("h1").textContent = next.title;
   hero.querySelector(".english").textContent = next.en;
@@ -28,6 +30,7 @@ export function updateHero(hero, prev, next) {
   hero.querySelector(".old-frame")?.remove();
   const fade = document.createElement("div");
   fade.className = "old-frame";
+  fade.dataset.landscape = prev.key;
   fade.style.backgroundImage = `url("${prev.art}")`;
   hero.prepend(fade);
   setTimeout(() => fade.remove(), 650);

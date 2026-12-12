@@ -10,7 +10,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:browser": "node tests/browser/check.cjs && node tests/browser/check-scroll.cjs",
+    "test:browser": "node tests/browser/check.cjs && node tests/browser/check-scroll.cjs && node tests/browser/check-hero.cjs",
     "test:3d": "node tools/three-live/check.mjs",
     "test:pages": "npm run build && node tests/browser/pages.mjs",
     "three-live": "three-live-cli"

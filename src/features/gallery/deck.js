@@ -57,7 +57,7 @@ export class Exhibition {
     root.addEventListener("pointerout", (e) => hover(e, e.relatedTarget), opts);
     root.addEventListener("pointerdown", (e) => this.down(e), opts);
     root.addEventListener("focusin", (e) => {
-      if (e.target !== this.pointerFocusedCover) this.clearPointerFocus();
+      if (e.target !== this.pointerFocusedControl) this.clearPointerFocus();
     }, opts);
     root.addEventListener(
       "pointermove",
@@ -162,10 +162,10 @@ export class Exhibition {
   }
   down(e) {
     this.clearPointerFocus();
-    const coverButton = e.target.closest(".art-piece");
-    if (coverButton && e.isPrimary && e.button === 0) {
-      this.pointerFocusedCover = coverButton;
-      coverButton.setAttribute("data-pointer-focus", "");
+    const control = e.target.closest("button, a[href]");
+    if (control && e.isPrimary && e.button === 0) {
+      this.pointerFocusedControl = control;
+      control.setAttribute("data-pointer-focus", "");
     }
     this.releaseCover();
     this.blockClick = false;
@@ -180,9 +180,9 @@ export class Exhibition {
       y: e.clientY,
       moved: false,
     };
-    if (e.pointerType === "touch" && coverButton) {
-      this.touch.pressedCover = coverButton;
-      coverButton.setAttribute("data-pressed", "");
+    if (e.pointerType === "touch" && control?.matches(".art-piece")) {
+      this.touch.pressedCover = control;
+      control.setAttribute("data-pressed", "");
     }
   }
   releaseCover() {
@@ -192,8 +192,8 @@ export class Exhibition {
     }
   }
   clearPointerFocus() {
-    this.pointerFocusedCover?.removeAttribute("data-pointer-focus");
-    this.pointerFocusedCover = null;
+    this.pointerFocusedControl?.removeAttribute("data-pointer-focus");
+    this.pointerFocusedControl = null;
   }
   up(e) {
     const g = this.touch;

@@ -36,13 +36,14 @@ export function mountScene(host, work) {
     vertexShader: `
  varying vec2 vUv;
  uniform vec2 crop,anchor,pan;
- uniform float time,sea;
+ uniform float time;
  void main(){
  vUv=(uv-anchor)*crop+anchor;
  float near=pow(1.-vUv.y,2.);
  vec3 p=position;
- p.xy*=1.025;
- p.xy+=near*(pan*.009+vec2(sin(time*.16)*.009,cos(time*.14)*.005));
+ // Pin the frame edges to the poster while the interior foreground moves.
+ vec2 edge=1.-position.xy*position.xy;
+ p.xy+=edge*near*(pan*.009+vec2(sin(time*.16)*.009,sin(time*.14)*.005));
  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
  }`,
     fragmentShader: `uniform sampler2D plate; uniform float time,sea; varying vec2 vUv;
@@ -102,7 +103,7 @@ export function mountScene(host, work) {
       Math.min(1, w / h / original),
       Math.min(1, original / (w / h)),
     );
-    uniforms.anchor.value.x = w < 650 ? (coast ? 0.6 : 0.59) : 0.5;
+    uniforms.anchor.value.x = parseFloat(getComputedStyle(host).backgroundPositionX) / 100;
   }
   function tick(now) {
     frame = 0;

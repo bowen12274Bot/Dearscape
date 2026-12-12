@@ -27,6 +27,6 @@ const mark = (w) =>
 const header = (back = "") =>
   `<header>${logo()}${back ? `<a class="toplink" href="${back === "風景目錄" ? "#index" : "#home"}">${icon("left", 15)} ${back}</a>` : ""}</header>`;
 const stage = (w) =>
-  `<div class="stage" style="background-image:url('${w.art}')" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>`;
+  `<div class="stage" data-landscape="${w.key}" style="background-image:url('${w.art}')" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>`;
 
 export { esc, icon, logo, stamp, mark, header, stage };

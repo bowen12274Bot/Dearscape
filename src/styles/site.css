@@ -569,8 +569,7 @@ dialog p {
   .old-frame {
     background-position: 59% center;
   }
-  .day .stage,
-  .day .old-frame {
+  :is(.stage, .old-frame)[data-landscape="coast"] {
     background-position: 60% center;
   }
   .caption {
@@ -774,7 +773,7 @@ h1[tabindex="-1"]:focus {
   transform: translateY(-7px);
   text-shadow: 0 1px 4px #0007;
 }
-.scene-dock:has(:focus-visible) :is(.descend, .hold),
+.scene-dock:has(:focus-visible:not([data-pointer-focus])) :is(.descend, .hold),
 .scene-dock.touch-open :is(.descend, .hold) {
   opacity: 1;
   transform: none;

@@ -156,6 +156,7 @@ body.in-exhibition {
     0 17px 27px -7px #1017255e,
     0 2px 5px #1116;
 }
+.exhibition [data-pointer-focus]:focus-visible,
 .art-piece:focus-visible {
   outline: none;
 }
