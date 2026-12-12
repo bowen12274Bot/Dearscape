@@ -9,6 +9,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:qa": "vite build --mode qa",
+    "test:release": "node tests/browser/release.mjs",
     "preview": "vite preview",
     "test:browser": "node tests/browser/run.mjs",
     "test:gallery": "node tests/browser/check.cjs",
@@ -18,7 +20,7 @@
     "test:3d": "node tools/three-live/check.mjs",
     "test:entrance": "node tests/browser/check-entrance.cjs",
     "test:pages": "npm run build && node tests/browser/pages.mjs",
-    "test:mail": "node --test tests/mail/delivery.test.mjs && node tests/mail/editor.mjs && node tests/mail/pages.mjs --test-build",
+    "test:mail": "node --test tests/mail/delivery.test.mjs && node tests/mail/editor.mjs && npm run build:qa && node tests/mail/pages.mjs",
     "three-live": "three-live-cli"
   },
   "dependencies": {

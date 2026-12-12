@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 import { preview } from "vite";
 
 const base = "/Dearscape/";
-const outDir = process.argv.includes("--test-build") ? "test-results/mail/site" : "dist";
+const outDir = "dist-qa";
 const server = await preview({ configFile: false, base, build: { outDir }, appType: "mpa", preview: { host: "127.0.0.1", port: 0 } });
 const root = "http://127.0.0.1:" + server.httpServer.address().port + base;
 let browser;

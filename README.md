@@ -38,6 +38,10 @@ npm run dev
 | `npm run test:pages` | 建置正式網站並在 `/Dearscape/` 下驗證場景、封面、字體、編輯及收件者網址。 |
 | `npm run test:mail` | 測試 MIME、七件作品的編輯與預覽，以及模擬授權、提交和結果不明的處理。 |
 | `npm run build`、`npm run preview` | 產生 `dist/`，在 4173 埠預覽建置結果。 |
+| `npm run build:qa` | 建立 `dist-qa/`，含獨立郵件測試頁與收件者入口。 |
+| `npm run test:release` | 檢查現有 `dist/` 的發布檔、授權及本機 Pages 子路徑。 |
+
+瀏覽器回歸可分別執行 `npm run test:gallery`、`npm run test:scroll`、`npm run test:hero`、`npm run test:recipient`。
 
 測試預設使用已安裝的 Chrome。截圖、模型和測試報告在 `test-results/`。Pages 工作流程由使用者手動執行。Vite 採相對資產路徑與 hash 路由。
 

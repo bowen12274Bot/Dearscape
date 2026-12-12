@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-qa/
 test-results/
 debug.log
 .env.local
