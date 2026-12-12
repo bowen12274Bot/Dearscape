@@ -82,7 +82,11 @@ export function start(exhibitionGroups) {
     const work = following();
     if (!work.moving) return;
     // Allow the current film to paint before preparing the next renderer.
-    preloadTimer = setTimeout(() => {
+    const token = epoch;
+    preloadTimer = setTimeout(async () => {
+      // Compiling the following WebGL scene can block the incoming film's fade.
+      await dissolve.settled();
+      if (token !== epoch || standby || document.hidden || reducedMotion.matches) return;
       standby = new FilmSlot(work, app.querySelector(".hero"));
       standby.onChange = () => { if (reelState === "ended") schedule(); };
       standby.prepare();
@@ -180,6 +184,7 @@ export function start(exhibitionGroups) {
     slot.onShot = name => { if (active()) stage.dataset.shot = name; };
     slot.onEnded = () => {
       if (!active()) return;
+      stage.dataset.playback = "ended";
       reelState = "ended";
       schedule();
     };

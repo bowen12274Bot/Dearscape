@@ -37,7 +37,7 @@ async function checkFraming(page) {
 async function run() {
   const browser = await chromium.launch({
     channel: process.env.BROWSER_CHANNEL || "chrome",
-    args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
+    args: process.env.REEL_GPU === "default" ? [] : ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
   });
   try {
     const page = await browser.newPage();
@@ -50,11 +50,25 @@ async function run() {
         await page.setViewportSize({ width, height: 760 });
         await page.waitForFunction(() => {
           const video = document.querySelector(".stage video");
-          return video?.readyState >= 3 && (video.videoWidth < video.videoHeight) === (innerWidth < innerHeight);
+          return video?.readyState >= 3 && !video.seeking &&
+            (video.videoWidth < video.videoHeight) === (innerWidth < innerHeight);
         });
-        await page.locator(".stage video").evaluate(video => { video.pause(); video.currentTime = 0; });
-        await page.waitForFunction(() => !document.querySelector(".stage video").seeking);
-        await page.waitForTimeout(450);
+        await page.locator(".stage video").evaluate(video => video.play());
+        await page.waitForFunction(() => document.querySelector(".stage video").currentTime > 0.05);
+        await page.locator(".stage video").evaluate(video => {
+          video.pause();
+          delete video.dataset.firstPresented;
+          function presented(now, frame) {
+            if (frame.mediaTime === 0) video.dataset.firstPresented = "true";
+            else video.requestVideoFrameCallback(presented);
+          }
+          video.requestVideoFrameCallback(presented);
+          video.currentTime = 0;
+        });
+        await page.waitForFunction(() => {
+          const video = document.querySelector(".stage video");
+          return video.dataset.firstPresented && !video.seeking && video.paused;
+        });
         await checkFraming(page);
       }
     }
@@ -123,25 +137,26 @@ async function checkContinuousReel(page) {
   await nextVideo.waitFor({state:"attached"});
   const buffered = await nextVideo.elementHandle();
   // The seven-second candle scene ends while the next request is still held.
-  await page.waitForTimeout(8500);
+  await page.locator('.stage[data-landscape="candle"][data-playback="ended"]').waitFor({timeout:60000});
   assert.equal(await stage.getAttribute("data-landscape"), "candle");
   assert.equal(await nextVideo.evaluate(v => v.currentTime), 0);
-  const blend = page.evaluate(() => new Promise(resolve => {
+  await page.evaluate(() => {
     const canvas = document.querySelector(".stage canvas");
-    const deadline = performance.now() + 15000;
+    window.reelBlend = null;
     function sample() {
       const outgoing = canvas.closest(".old-frame");
       const video = document.querySelector(".stage video");
       const alpha = outgoing && Number(getComputedStyle(outgoing).opacity);
-      if (alpha > 0 && alpha < 1 && video && !video.paused) resolve(true);
-      else if (performance.now() > deadline) resolve(false);
-      else requestAnimationFrame(sample);
+      if (alpha > 0 && alpha < 1 && video && !video.paused && video.currentTime > 0) {
+        window.reelBlend = { opacity: alpha, mediaTime: video.currentTime, ms: performance.now() };
+      } else if (canvas.isConnected) requestAnimationFrame(sample);
     }
     sample();
-  }));
+  });
   releaseVideo();
   await page.waitForFunction(v => document.querySelector(".stage video") === v && !v.paused && v.currentTime > 0, buffered);
-  assert.ok(await blend, "The outgoing live canvas should dissolve over the playing film");
+  await page.waitForFunction(() => window.reelBlend);
+  console.log("PASS live canvas over advancing film", await page.evaluate(() => window.reelBlend));
   await page.waitForFunction(() => !document.querySelector(".old-frame"));
   for (const key of ["camp", "case", "winter"]) {
     const selector = '.film-slot[data-work="' + key + '"] canvas';

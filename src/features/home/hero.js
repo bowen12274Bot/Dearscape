@@ -65,6 +65,9 @@ export function createReelDissolve() {
       layer.animation = animation;
       animation.onfinish = () => release(layer);
     },
+    settled() {
+      return Promise.allSettled([...layers].map(layer => layer.animation?.finished));
+    },
     clear() { for (const layer of layers) release(layer); },
   };
 }
