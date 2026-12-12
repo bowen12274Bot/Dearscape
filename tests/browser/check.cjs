@@ -104,8 +104,21 @@ async function run() {
     assert.match(await active().locator("h1").innerText(), /璀璨/);
     await p.keyboard.press("ArrowLeft");
     await winterDrawn();
-    await p.locator(".scene-dots").hover();
-    await p.locator(".descend").click();
+    // Hit-test the real controls. Waiting for consecutive animation frames to
+    // prove a stationary footer is stable can stall during software GL setup.
+    const hitCenter = (selector) => p.waitForFunction(selector => {
+      const control = document.querySelector(selector);
+      if (!control) return false;
+      const r = control.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      return r.width && r.height && Number(getComputedStyle(control).opacity) >= 0.95 &&
+        control.contains(document.elementFromPoint(x, y)) && { x, y };
+    }, selector, { polling: 50 }).then(handle => handle.jsonValue());
+    const dots = await hitCenter(".scene-dots");
+    await p.mouse.move(dots.x, dots.y);
+    assert(await p.locator(".scene-dots").evaluate(el => el.matches(":hover")));
+    const arrow = await hitCenter(".descend");
+    await p.mouse.click(arrow.x, arrow.y);
     await room(1);
     await state([1, 2, 3], 2);
     assert.equal(await p.locator(".gallery-room .folio").count(), 0);
