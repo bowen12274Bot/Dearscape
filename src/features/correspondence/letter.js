@@ -2,12 +2,11 @@ import { esc, icon, mark, header, stage } from "../../app/markup.js";
 import { defaultLayout } from "./card-face.js";
 import { editorMarkup, cardFace } from "./editor-markup.js";
 const drafts = new Map();
+const greeting = (w) => ({ to: "親愛的你", from: "遠方的朋友", message: w.wish });
 const draft = (w) => {
   if (!drafts.has(w.id))
     drafts.set(w.id, {
-      to: "親愛的你",
-      from: "遠方的朋友",
-      message: w.wish,
+      ...greeting(w),
       email: "",
       subject: "Dearscape｜" + w.title,
       layout: defaultLayout(),
@@ -54,7 +53,7 @@ function sheet(w, editing, returnHash) {
 }
 function presentation(w, q) {
   const d = {};
-  const defaults = draft(w);
+  const defaults = greeting(w);
   for (const k of ["to", "from", "message"])
     d[k] = (q.get(k) ?? defaults[k]).slice(0, k === "message" ? 180 : 40);
   return `<section class="hero recipient">${stage(w)}${header("返回首頁")}
