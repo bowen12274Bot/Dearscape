@@ -71,4 +71,4 @@ Dearscape 起於程式設計課程作業，由網站、插畫、3D 場景與郵�
 
 ## License ｜ 素材與授權
 
-Three.js 與芫荽字型各有其授權條款。部分美術母檔及逐件素材的授權仍待確認，專案尚未提供涵蓋全部程式與美術的統一授權。[Three.js MIT](public/licenses/three-MIT.txt) · [芫荽 OFL](public/licenses/Iansui-OFL.txt)
+Dearscape 是免費、不營利、公開原始碼的非商業專案（source-available, non-commercial project）。本專案有權授權的程式碼採 PolyForm Noncommercial 1.0.0，美術素材採 CC BY-NC 4.0，歡迎依各自條款進行非商業使用與二次創作。第三方資源沿用原授權。[完整授權與適用範圍](LICENSE.md)
