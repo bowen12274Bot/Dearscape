@@ -63,66 +63,12 @@ Immersive Greetings & Postcards ｜ 沉浸式 3D 電子賀卡與旅行明信片
 
 [![收件者拆開緞帶後，畫面顯示祝福與點亮的生日蠟燭](docs/showcase/recipient.webp)](https://bowen12274bot.github.io/Dearscape/#view/4)
 
-## Features ｜ 主要功能
-
-- **欣賞與選卡**　六件即時 Three.js／WebGL 作品與一件預渲染海岸影片，共用首頁放映、靜態備援與分類循環長廊。桌面可用數字鍵 1～7 直接選卡，手機以滑動切換章節與作品。
-- **個人化卡面**　上傳圖片、撰寫祝福、移動文字、調整字型與落款。Canvas 將畫面繪成一張 PNG，保留寄件者的構圖。
-- **寄送與分享**　Google Identity Services 透過 OAuth 2.0 取得短期寄信授權。Gmail API 寄出含純文字、HTML、CID 內嵌卡圖與動態展示網址的郵件。
-
-寄信受 Google OAuth 受眾設定限制；Testing 模式僅開放已列入名單的寄件帳號。欣賞作品與編輯卡面可直接使用。動態網址含祝福文字，持有連結的人皆可閱讀。[郵件與授權說明](docs/mail-integration.md)
-
-## Technology & Architecture ｜ 技術與架構
-
-Dearscape 使用原生 JavaScript、Vite 與 GitHub Pages。場景放映、Canvas 卡面繪製與 MIME 郵件封裝均在瀏覽器內完成，無需自建後端。
-
-```text
-Application ── Router                     解析網址、記住選卡位置
-    ├── Reel ───────────── Works           預備首幀、播放、疊化、離場清理
-    ├── Gallery ────────── Works           分類、直式封面、聚焦與環境色
-    └── Correspondence                    兩步驟書桌與 Canvas 卡面
-         ├── Mail ──────── Recipient Link  定稿、建立分享網址、封裝與寄送
-         └── Recipient Link + Works       收件資料與獨立場景展示
-```
-
-七件作品各自持有鏡頭、素材與資源清理邏輯。首頁透過同一份播放契約銜接即時場景與影片，當前作品放映時預載下一件。[系統架構](docs/architecture.md) · [作品契約](docs/artwork-contract.md)
-
-## Engineering Quality ｜ 工程驗收
-
-正式版本 `ffc67f0` 在乾淨 checkout 完成建置並通過 13 項候選版工程驗收，包含從第一件播到第七件再返回第一件的完整循環。Playwright 視覺回歸共比較 64 組畫面，其中 61 組逐像素相同。Production 與 QA 分開建置，正式 Pages 通過發布檢查，並保有穩定標籤與可回復版本。[測試方法](docs/testing.md) · [正式發布紀錄](https://github.com/bowen12274Bot/Dearscape/actions/runs/49076852948)
-
-專案持有人已確認 Gmail 真實寄送成功。七件作品的自動化郵件流程另以模擬授權與提交驗證，實寄紀錄的涵蓋範圍不代表所有郵件客戶端或手機裝置。
-
-## Getting Started ｜ 本機開發
-
-需要 Node.js 22.12 以上，建議使用已驗證的 Node.js 24。於專案根目錄執行以下指令即可啟動開發伺服器。
-
-```sh
-npm ci
-npm run dev
-```
-
-開啟 [本機首頁](http://127.0.0.1:5173/)。未配置 OAuth 時，仍可編輯卡面並檢查郵件預覽。
-
-正式建置輸出至 `dist/`。結束開發伺服器後可執行以下指令，開啟 [正式建置的本機預覽](http://127.0.0.1:4173/)。
-
-```sh
-npm run build
-npm run preview
-```
-
-## Documentation ｜ 工程文件
-
-| 想了解的事 | 入口 |
-| --- | --- |
-| 現行互動與使用限制 | [產品規格](docs/product-spec.md) |
-| 模組分工與作品製作 | [系統架構](docs/architecture.md) · [作品契約](docs/artwork-contract.md) · [作品來源](docs/artwork-sources.md) |
-| 開始協作與驗收 | [開發指南](docs/development.md) · [測試與驗收](docs/testing.md) · [Agent 工作指引](AGENTS.md) |
-| 授權寄信與上線維護 | [郵件整合](docs/mail-integration.md) · [發布與還原](docs/release.md) |
+欣賞作品與編輯卡面都可直接體驗。透過 Gmail 寄送時，若服務處於 Google 測試模式，寄件帳號須在測試名單內。動態連結含有祝福文字，收到或取得連結的人都能閱讀。
 
 ## Project Background ｜ 專案背景
 
-Dearscape 起於程式設計課程作業，後來發展為完整的創意 Web 作品。網站、插畫、七件獨立場景與郵件整合由多位 Agent 分工製作，透過 Git 工作樹、共用作品契約與整合驗收，將不同媒介帶進同一場展覽。
+Dearscape 起於程式設計課程作業，由網站、插畫、3D 場景與郵件整合的協作，發展成這一系列可以寄送的數位風景。
 
 ## License ｜ 素材與授權
 
-Three.js 與芫荽字型各有其授權條款。部分美術母檔及逐件素材的授權仍待確認，專案尚未提供涵蓋全部程式與美術的統一授權。[Three.js MIT](public/licenses/three-MIT.txt) · [芫荽 OFL](public/licenses/Iansui-OFL.txt) · [逐件作品來源](docs/artwork-sources.md)
+Three.js 與芫荽字型各有其授權條款。部分美術母檔及逐件素材的授權仍待確認，專案尚未提供涵蓋全部程式與美術的統一授權。[Three.js MIT](public/licenses/three-MIT.txt) · [芫荽 OFL](public/licenses/Iansui-OFL.txt)
