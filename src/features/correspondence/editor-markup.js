@@ -42,6 +42,7 @@ export function editorMarkup(w,d,returnHash,style) {
           <button type="button" data-authorize aria-describedby="mail-status" hidden>授權 Gmail 寄件帳號</button>
           <p id="mail-status" data-mail-status role="status"></p>
         </div>
+        <small>僅授權寄信，確認後才會寄出。<a href="./privacy.html" target="_blank" rel="noopener noreferrer">隱私權政策</a></small>
         <div class="editor-actions"><button type="button" class="quiet" data-card-back>← 返回改卡片</button>
         <button class="primary" type="submit">檢查寄送內容</button></div>
       </form></div>

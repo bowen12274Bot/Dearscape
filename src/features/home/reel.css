@@ -9,6 +9,19 @@
 .hero:not(.recipient) > .stage:is([data-landscape="candle"], [data-landscape="coast"], [data-landscape="case"]) ~ .caption h1 {
   font-size: clamp(34px, min(3.45vw, 8.4svh), 60px);
 }
+.policy-links {
+  position: absolute;
+  right: max(12px, 3vw);
+  bottom: max(5px, env(safe-area-inset-bottom));
+  z-index: 3;
+  padding: 2px 6px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #fff8ee;
+  background: #182035bf;
+  border-radius: 3px;
+}
+.policy-links a { color: inherit; text-underline-offset: .2em; }
 .scene-dock {
   --dot-target: clamp(26px, 8.3vw, 34px);
   position: absolute;

@@ -7,12 +7,19 @@ import { preview } from "vite";
 const files = (await readdir("dist", { recursive: true, withFileTypes: true }))
   .filter(file => file.isFile())
   .map(file => path.relative("dist", path.join(file.parentPath, file.name)).split(path.sep).join("/"));
-assert.deepEqual(files.filter(file => file.endsWith(".html")), ["index.html"]);
+const pages = ["index.html", "privacy.html", "terms.html"];
+assert.deepEqual(files.filter(file => file.endsWith(".html")).sort(), pages);
 const licensed = ["licenses/Iansui-OFL.txt", "licenses/three-MIT.txt"];
 for (const file of ["favicon.svg", ...licensed])
   assert.deepEqual(await readFile("dist/" + file), await readFile("public/" + file));
 const assets = files.filter(file => file.startsWith("assets/"));
 const reachable = new Set(["index.html", "favicon.svg", ...licensed]);
+for (const page of pages.slice(1)) {
+  const body = await readFile("dist/" + page, "utf8");
+  assert.ok(body.includes('href="./policy.css"'));
+  reachable.add(page);
+  reachable.add("policy.css");
+}
 for (const file of reachable) {
   if (!/\.(html|css|js)$/.test(file)) continue;
   const text = await readFile("dist/" + file, "utf8");
@@ -39,6 +46,13 @@ try {
   await page.goto(root);
   await page.locator('.stage[data-playback="static"]').waitFor();
   assert.equal(await page.locator(".scene-dot").count(), 7);
+  for (const [label, file] of [["隱私權政策", "privacy.html"], ["服務條款", "terms.html"]]) {
+    const link = page.getByRole("link", { name: label, exact: true });
+    await link.click();
+    assert.equal(page.url(), root + file);
+    assert.equal(await page.locator("h1").textContent(), label);
+    await page.getByRole("link", { name: "回到 Dearscape" }).click();
+  }
   await page.goto(root + "#index/travel");
   const covers = page.locator('.room[data-side="here"] .art-piece[aria-hidden="false"] img');
   await covers.first().waitFor();

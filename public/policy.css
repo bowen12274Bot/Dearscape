@@ -1,0 +1,13 @@
+:root {
+  color: #322e38;
+  background: #f7f3ed;
+  font-family: "Microsoft JhengHei", system-ui, sans-serif;
+  line-height: 1.85;
+}
+main { max-width: 42rem; margin: auto; padding: clamp(1.5rem, 6vw, 4rem) 1.4rem; }
+.brand { font: italic 1.65rem Georgia, serif; }
+h1, h2 { line-height: 1.45; font-family: "PMingLiU", serif; }
+h1 { margin: 1.2em 0 .6em; }
+h2 { margin: 1.9em 0 .4em; font-size: 1.25rem; }
+a { color: #59415d; text-underline-offset: .2em; }
+footer { margin-top: 2.5rem; }

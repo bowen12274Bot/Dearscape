@@ -1,4 +1,4 @@
-import { stage, header, mark, icon } from "../../app/markup.js";
+import { stage, header, mark, icon, policyLinks } from "../../app/markup.js";
 
 // Load the appropriate time-zero still while the illustration is on screen.
 // Each work uses the same portrait breakpoint as its live camera.
@@ -25,7 +25,7 @@ function reel(w, works) {
         `<button type="button" class="scene-dot" data-scene="${work.id}" aria-label="切換至${work.title}" aria-current="${work.id === w.id}" tabindex="${work.id === w.id ? 0 : -1}"><span></span></button>`,
     )
     .join("");
-  return `<footer class="scene-dock"><div class="scene-dots" role="group" aria-label="切換作品">${dots}</div><a class="descend" href="#index" aria-label="向下瀏覽風景目錄">${icon("down", 21)}</a></footer>`;
+  return `<footer class="scene-dock"><div class="scene-dots" role="group" aria-label="切換作品">${dots}</div><a class="descend" href="#index" aria-label="向下瀏覽風景目錄">${icon("down", 21)}</a></footer>${policyLinks}`;
 }
 export function hero(w, works) {
   return `${stage(w)}${header()}<button class="arrow prev" data-act="prev" aria-label="上一件作品">${icon("left")}</button><button class="arrow next" data-act="next" aria-label="下一件作品">${icon("right")}</button><div class="caption" aria-live="off">${mark(w)}<h1>${w.title}</h1><div class="english">${w.en}</div><a class="enter" href="#edit/${w.id}">${icon("mail", 17)} 寫這張賀卡 ${icon("open", 14)}</a></div>${reel(w, works)}`;

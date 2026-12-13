@@ -28,4 +28,6 @@ const header = (back = "") =>
 const stage = (w) =>
   `<div class="stage" data-landscape="${w.key}" style="background-image:url('${w.art}')" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>`;
 
-export { esc, icon, logo, star as crest, mark, header, stage };
+const policyLinks = '<nav class="policy-links" aria-label="網站政策"><a href="./privacy.html">隱私權政策</a> · <a href="./terms.html">服務條款</a></nav>';
+
+export { esc, icon, logo, star as crest, mark, header, stage, policyLinks };

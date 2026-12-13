@@ -1,4 +1,4 @@
-import { crest, icon } from "../../app/markup.js";
+import { crest, icon, policyLinks } from "../../app/markup.js";
 import "./entrance.css";
 
 export function preferredMode() {
@@ -24,7 +24,7 @@ export function entrance(work, { enter, retry, usePoster }) {
     <button type="button" class="opening-enter" aria-label="進入 Dearscape 並開始放映" disabled></button>
     <button type="button" class="display-mode opening-static" data-static
       aria-label="這次先看靜態圖片" title="這次先看靜態圖片">${icon("picture", 19)}</button>
-    <div class="opening-options"><button type="button" data-retry hidden>重新準備</button></div>`;
+    <div class="opening-options"><button type="button" data-retry hidden>重新準備</button></div>${policyLinks}`;
   const primary = dialog.querySelector(".opening-enter");
   const status = dialog.querySelector('[role="status"]');
   const alternative = dialog.querySelector("[data-static]");
